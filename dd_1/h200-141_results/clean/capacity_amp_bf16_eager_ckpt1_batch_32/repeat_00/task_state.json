@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "3622f3eb22e341510a20cb73eaead012454f6a6d804befdfc976f2800f908eca",
+  "outcome": "ok",
+  "row": {
+    "configuration": "capacity_amp_bf16_eager_ckpt1_batch_32",
+    "attempt_started_utc": "2026-11-11T05:37:44.044851+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 67.36203608615324,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/capacity_amp_bf16_eager_ckpt1_batch_32/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

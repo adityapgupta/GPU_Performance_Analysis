@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "c0b2a90538a8158a0540407f6cd86671d4f13bf879ab6775a430121a778d3bf8",
+  "outcome": "ok",
+  "row": {
+    "configuration": "matmul_fp16_2048",
+    "attempt_started_utc": "2026-11-11T17:38:00.371538+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.4846657649613917,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/matmul_fp16_2048/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

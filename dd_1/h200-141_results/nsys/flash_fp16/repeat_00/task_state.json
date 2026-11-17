@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "3e47ddbe54d827a5945830062ce3870e33977a80cafcbf0538297ff000fb93e6",
+  "outcome": "ok",
+  "row": {
+    "configuration": "flash_fp16",
+    "attempt_started_utc": "2026-11-11T06:02:10.865465+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 113.99798008892685,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/nsys/flash_fp16/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

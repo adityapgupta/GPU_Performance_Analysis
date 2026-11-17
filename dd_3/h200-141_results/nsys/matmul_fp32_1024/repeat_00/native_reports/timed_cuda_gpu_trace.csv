@@ -1,0 +1,14 @@
+Start (ns),Duration (ns),CorrId,GrdX,GrdY,GrdZ,BlkX,BlkY,BlkZ,Reg/Trd,StcSMem (MB),DymSMem (MB),Bytes (MB),Throughput (MB/s),SrcMemKd,DstMemKd,Device,Ctx,GreenCtx,Strm,Name
+2391367560,63169,1851,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391431913,61760,1861,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391494825,61665,1871,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391557642,61696,1881,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391620490,61729,1891,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391683307,61696,1901,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391746091,61665,1911,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391808844,61664,1921,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391871628,61633,1931,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391934285,61696,1941,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2391997133,61569,1951,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+2392059758,61664,1961,8,16,1,128,1,1,242,0.000,0.019,,,,,NVIDIA H200 NVL (0),1,,7,sm80_xmma_gemm_f32f32_f32f32_f32_nn_n_tilesize128x64x8_stage3_warpsize2x2x1_ffma_aligna4_alignc4_execute_kernel__5x_cublas
+

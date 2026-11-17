@@ -1,0 +1,38 @@
+operator,device_type,calls,self_cpu_time_us,cpu_time_us,self_device_time_us,device_time_us,cpu_memory_bytes,device_memory_bytes,pytorch_reported_flops,input_shapes
+preprocess/load_dataset,DeviceType.CPU,1,108.16000000014901,3449050.504,0,0,0,0,0,[]
+preprocess/load_tokenizer,DeviceType.CPU,1,113.83000000100583,69449.61500000022,0,0,0,0,0,[]
+preprocess/train/tokenize,DeviceType.CPU,1,64385.61300000548,2393622.217,0,0,0,0,0,[]
+preprocess/train/flatten_and_tensorize,DeviceType.CPU,1,54405.51899994537,265350.6749999998,0,0,0,0,0,[]
+aten::empty,DeviceType.CPU,3,67.70000000111759,67.70000000111759,0,0,0,0,0,"[[], [], [], [], [], []]"
+aten::to,DeviceType.CPU,1,3.7489999998360872,3.7489999998360872,0,0,0,0,0,"[[2415651], [], [], [], [], []]"
+aten::lift_fresh,DeviceType.CPU,1,3.760000000707805,3.760000000707805,0,0,0,0,0,[[2415651]]
+aten::detach_,DeviceType.CPU,1,2.389999999664724,7.7999999998137355,0,0,0,0,0,[[2415651]]
+detach_,DeviceType.CPU,1,5.410000000149012,5.410000000149012,0,0,0,0,0,[[2415651]]
+aten::detach,DeviceType.CPU,1,1.4000000013038516,14.21000000089407,0,0,0,0,0,[[2415651]]
+detach,DeviceType.CPU,1,12.809999999590218,12.809999999590218,0,0,0,0,0,[[2415651]]
+aten::to,DeviceType.CPU,1,1.0199999995529652,1.0199999995529652,0,0,0,0,0,"[[2415651], [], [], [], [], [], [], []]"
+aten::resolve_conj,DeviceType.CPU,1,2.860000000335276,2.860000000335276,0,0,0,0,0,[[2415651]]
+aten::resolve_neg,DeviceType.CPU,1,0.3799999998882413,0.3799999998882413,0,0,0,0,0,[[2415651]]
+preprocess/validation/tokenize,DeviceType.CPU,1,15172.41300002113,282612.6040000003,0,0,0,0,0,[]
+preprocess/validation/flatten_and_tensorize,DeviceType.CPU,1,16782.223000002094,38717.966000000015,0,0,0,0,0,[]
+aten::to,DeviceType.CPU,1,1.5300000002607703,1.5300000002607703,0,0,0,0,0,"[[249750], [], [], [], [], []]"
+aten::lift_fresh,DeviceType.CPU,1,0.8799999998882413,0.8799999998882413,0,0,0,0,0,[[249750]]
+aten::detach_,DeviceType.CPU,1,2.040000000037253,6.0499999998137355,0,0,0,0,0,[[249750]]
+detach_,DeviceType.CPU,1,4.009999999776483,4.009999999776483,0,0,0,0,0,[[249750]]
+aten::detach,DeviceType.CPU,1,1.2599999997764826,7.310000000521541,0,0,0,0,0,[[249750]]
+detach,DeviceType.CPU,1,6.050000000745058,6.050000000745058,0,0,0,0,0,[[249750]]
+aten::to,DeviceType.CPU,1,0.7400000002235174,0.7400000002235174,0,0,0,0,0,"[[249750], [], [], [], [], [], [], []]"
+aten::resolve_conj,DeviceType.CPU,1,0.8700000001117587,0.8700000001117587,0,0,0,0,0,[[249750]]
+aten::resolve_neg,DeviceType.CPU,1,0.2900000000372529,0.2900000000372529,0,0,0,0,0,[[249750]]
+preprocess/test/tokenize,DeviceType.CPU,1,7124.394999993034,285427.96499999985,0,0,0,0,0,[]
+preprocess/test/flatten_and_tensorize,DeviceType.CPU,1,7615.311999998987,32838.44299999997,0,0,0,0,0,[]
+aten::to,DeviceType.CPU,1,1.0199999995529652,1.0199999995529652,0,0,0,0,0,"[[286178], [], [], [], [], []]"
+aten::lift_fresh,DeviceType.CPU,1,0.8399999998509884,0.8399999998509884,0,0,0,0,0,[[286178]]
+aten::detach_,DeviceType.CPU,1,2.439999998547137,6.1099999994039536,0,0,0,0,0,[[286178]]
+detach_,DeviceType.CPU,1,3.6700000008568168,3.6700000008568168,0,0,0,0,0,[[286178]]
+aten::detach,DeviceType.CPU,1,1.2300000004470348,7.240000000223517,0,0,0,0,0,[[286178]]
+detach,DeviceType.CPU,1,6.009999999776483,6.009999999776483,0,0,0,0,0,[[286178]]
+aten::to,DeviceType.CPU,1,0.8700000001117587,0.8700000001117587,0,0,0,0,0,"[[286178], [], [], [], [], [], [], []]"
+aten::resolve_conj,DeviceType.CPU,1,0.4100000001490116,0.4100000001490116,0,0,0,0,0,[[286178]]
+aten::resolve_neg,DeviceType.CPU,1,0.27000000048428774,0.27000000048428774,0,0,0,0,0,[[286178]]
+preprocess/save_token_cache,DeviceType.CPU,1,111.65999999921769,52873.343999999575,0,0,0,0,0,[]

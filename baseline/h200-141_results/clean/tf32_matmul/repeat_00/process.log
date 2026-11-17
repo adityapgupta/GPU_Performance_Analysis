@@ -1,0 +1,3 @@
+tf32_matmul: epoch 1, 14.203 s
+tf32_matmul: epoch 2, 14.340 s
+tf32_matmul: epoch 3, 14.187 s

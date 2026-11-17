@@ -1,0 +1,3 @@
+opt_eager_foreach: epoch 1, 13.089 s
+opt_eager_foreach: epoch 2, 12.989 s
+opt_eager_foreach: epoch 3, 13.188 s

@@ -1,0 +1,3 @@
+dl_fp32_batch_4_sequence_512_fused: epoch 1, 30.980 s
+dl_fp32_batch_4_sequence_512_fused: epoch 2, 31.147 s
+dl_fp32_batch_4_sequence_512_fused: epoch 3, 31.010 s

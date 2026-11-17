@@ -1,0 +1,7 @@
+amp_fp16: epoch 1, 0.683 s
+Collecting data...
+Generating '/tmp/nsys-report-ff18.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] capture.nsys-rep[1/1] [0%                          ] capture.nsys-rep[1/1] [6%                          ] capture.nsys-rep[1/1] [10%                         ] capture.nsys-rep[1/1] [13%                         ] capture.nsys-rep[1/1] [=16%                        ] capture.nsys-rep[1/1] [==19%                       ] capture.nsys-rep[1/1] [===22%                      ] capture.nsys-rep[1/1] [====26%                     ] capture.nsys-rep[1/1] [=====31%                    ] capture.nsys-rep[1/1] [=======36%                  ] capture.nsys-rep[1/1] [========41%                 ] capture.nsys-rep[1/1] [=========46%                ] capture.nsys-rep[1/1] [===========51%              ] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep
+Generated:
+	/home/s/spal/gpt/dd_1/h200-141_results/nsys/amp_fp16/repeat_00/capture.nsys-rep

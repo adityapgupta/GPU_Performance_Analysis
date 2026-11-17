@@ -1,0 +1,3 @@
+scenario_flash_small_batch: epoch 1, 46.463 s
+scenario_flash_small_batch: epoch 2, 52.142 s
+scenario_flash_small_batch: epoch 3, 52.357 s

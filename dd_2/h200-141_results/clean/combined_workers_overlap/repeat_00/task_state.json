@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "45c523a0983a375fd7d657f17cc11c26f52afe6e74af83a7a908ae4ac957282f",
+  "outcome": "ok",
+  "row": {
+    "configuration": "combined_workers_overlap",
+    "attempt_started_utc": "2026-11-11T11:01:31.146913+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 121.39900427404791,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/combined_workers_overlap/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

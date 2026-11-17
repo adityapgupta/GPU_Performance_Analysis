@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "76d396dc2e3806d0b2049ffb6dadbc879e01a7b0fe8bf2dbe95ec85614e67c3d",
+  "outcome": "ok",
+  "row": {
+    "configuration": "transfer_d2h_32768_pinned_blocking",
+    "attempt_started_utc": "2026-11-11T12:12:00.835322+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.1024022730998695,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/transfer_d2h_32768_pinned_blocking/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "preallocated_host_device_buffers",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

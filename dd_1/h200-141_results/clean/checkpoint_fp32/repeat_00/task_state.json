@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "88c4664303c54777854f204c60f4ddf17f7fe6c1e82aacade1507b078c0625ba",
+  "outcome": "ok",
+  "row": {
+    "configuration": "checkpoint_fp32",
+    "attempt_started_utc": "2026-11-11T04:13:44.819306+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 134.4588408707641,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/checkpoint_fp32/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

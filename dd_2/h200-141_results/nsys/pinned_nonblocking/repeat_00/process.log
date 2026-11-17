@@ -1,0 +1,7 @@
+pinned_nonblocking: epoch 1, 1.364 s
+Collecting data...
+Generating '/tmp/nsys-report-0a80.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] capture.nsys-rep[1/1] [0%                          ] capture.nsys-rep[1/1] [7%                          ] capture.nsys-rep[1/1] [8%                          ] capture.nsys-rep[1/1] [12%                         ] capture.nsys-rep[1/1] [=15%                        ] capture.nsys-rep[1/1] [==19%                       ] capture.nsys-rep[1/1] [==21%                       ] capture.nsys-rep[1/1] [====25%                     ] capture.nsys-rep[1/1] [=====29%                    ] capture.nsys-rep[1/1] [======34%                   ] capture.nsys-rep[1/1] [=======39%                  ] capture.nsys-rep[1/1] [=========44%                ] capture.nsys-rep[1/1] [===========50%              ] capture.nsys-rep[1/1] [============54%             ] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep
+Generated:
+	/home/s/spal/gpt/dd_2/h200-141_results/nsys/pinned_nonblocking/repeat_00/capture.nsys-rep

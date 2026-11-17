@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "faa16714b66fca567295f0ee6c4f8dab295fd63121fcc5cb6df428d09eb769fd",
+  "outcome": "ok",
+  "row": {
+    "configuration": "baseline",
+    "attempt_started_utc": "2026-11-11T02:57:58.999219+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 246.85921310298727,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/baseline/a100-80_results/clean/baseline/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

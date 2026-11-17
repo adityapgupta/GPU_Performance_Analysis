@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "961ce2582c533ff02962b27a6a4ea966d6580c5d94026dcf3d8687ba3ba9b9e5",
+  "outcome": "ok",
+  "row": {
+    "configuration": "fused_adamw",
+    "attempt_started_utc": "2026-11-11T04:03:23.527726+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 130.9678601199994,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/baseline/a100-80_results/nsys/fused_adamw/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

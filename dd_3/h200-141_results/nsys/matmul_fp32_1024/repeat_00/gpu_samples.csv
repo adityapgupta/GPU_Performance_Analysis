@@ -1,0 +1,5 @@
+host_perf_counter_seconds,phase,nvidia_timestamp,gpu_uuid,gpu_utilization_percent,memory_utilization_percent,device_memory_used_MiB,device_memory_total_MiB,power_watts
+2306929.760968676,setup,2026/11/12 01:45:10.316,GPU-758dd033-ee3b-e264-1e07-772b29c9b7f4,2,0,769,143771,76.41
+2306929.961164234,setup,2026/11/12 01:45:10.522,GPU-758dd033-ee3b-e264-1e07-772b29c9b7f4,0,0,769,143771,79.12
+2306930.161313731,setup,2026/11/12 01:45:10.722,GPU-758dd033-ee3b-e264-1e07-772b29c9b7f4,0,0,769,143771,84.15
+2306930.366527145,setup,2026/11/12 01:45:10.922,GPU-758dd033-ee3b-e264-1e07-772b29c9b7f4,0,0,769,143771,88.98

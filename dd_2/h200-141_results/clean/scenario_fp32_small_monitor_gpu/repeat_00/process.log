@@ -1,0 +1,3 @@
+scenario_fp32_small_monitor_gpu: epoch 1, 57.649 s
+scenario_fp32_small_monitor_gpu: epoch 2, 57.953 s
+scenario_fp32_small_monitor_gpu: epoch 3, 57.698 s

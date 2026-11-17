@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "bc71c9dca9a38bb312e27334a28e611a0d5b8b34e711b87e44038573118b1d0d",
+  "outcome": "ok",
+  "row": {
+    "configuration": "axpy_separate_1048576_graph",
+    "attempt_started_utc": "2026-11-11T17:48:54.339269+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 37.44549911329523,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/nsys/axpy_separate_1048576_graph/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

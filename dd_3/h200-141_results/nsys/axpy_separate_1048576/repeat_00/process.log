@@ -1,0 +1,6 @@
+Collecting data...
+Generating '/tmp/nsys-report-6b76.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] capture.nsys-rep[1/1] [0%                          ] capture.nsys-rep[1/1] [5%                          ] capture.nsys-rep[1/1] [11%                         ] capture.nsys-rep[1/1] [12%                         ] capture.nsys-rep[1/1] [=======36%                  ] capture.nsys-rep[1/1] [============56%             ] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep
+Generated:
+	/home/s/spal/gpt/dd_4/h200-141_results/nsys/axpy_separate_1048576/repeat_00/capture.nsys-rep

@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "2cb2d4a99171415fd59bb9dea116bb69ac61e7e17e4cc41309e1a49c0680b6d3",
+  "outcome": "ok",
+  "row": {
+    "configuration": "fft_65536",
+    "attempt_started_utc": "2026-11-11T17:39:22.219546+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.8803266030736268,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/fft_65536/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

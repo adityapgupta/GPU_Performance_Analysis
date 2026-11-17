@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "a5a0337b0ee136f08a868359cbdefcd34d35ad23c17ea5f34234df342da95493",
+  "outcome": "ok",
+  "row": {
+    "configuration": "axpy_separate_1048576",
+    "attempt_started_utc": "2026-11-11T17:38:48.361182+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.092121792025864,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/axpy_separate_1048576/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

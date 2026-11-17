@@ -1,0 +1,98 @@
+{
+  "snapshot": {
+    "path": "h200-141_results/cache/wikitext2_5a96e4da8bd86b47.pt",
+    "metadata": {
+      "format": 1,
+      "dataset": "Salesforce/wikitext",
+      "dataset_config": "wikitext-2-raw-v1",
+      "requested_dataset_revision": "main",
+      "requested_model_revision": "main",
+      "split_info": {
+        "train": {
+          "tokenize_seconds": 2.375682456884533,
+          "tokenize_cpu_seconds": 2.3721997760000004,
+          "flatten_and_tensorize_seconds": 0.2770357960835099,
+          "flatten_and_tensorize_cpu_seconds": 0.26722481200000026,
+          "tokens": 2415651,
+          "dataset_fingerprint": "5d4fb603254a7a5b",
+          "token_sha256": "9113c26218afe4d07abb9abb9a48d8cfc91d035001a3854d9a7b14e508ad36b3"
+        },
+        "validation": {
+          "tokenize_seconds": 0.2833101009018719,
+          "tokenize_cpu_seconds": 0.28331368899999987,
+          "flatten_and_tensorize_seconds": 0.03850866900756955,
+          "flatten_and_tensorize_cpu_seconds": 0.03851140200000103,
+          "tokens": 249750,
+          "dataset_fingerprint": "51d84d52d095f90d",
+          "token_sha256": "5d5fe084deb9f31880a9efdf6c2f451317317b5318d21424351f4a0b150a70a7"
+        },
+        "test": {
+          "tokenize_seconds": 0.29516268195584416,
+          "tokenize_cpu_seconds": 0.2951518759999985,
+          "flatten_and_tensorize_seconds": 0.03377699013799429,
+          "flatten_and_tensorize_cpu_seconds": 0.03377860899999874,
+          "tokens": 286178,
+          "dataset_fingerprint": "a46124b21ac53738",
+          "token_sha256": "aeca86a99b20855847f0f1e088c1ad09c649699bed2c58d215ea90e5e6dc3e0c"
+        }
+      },
+      "created_utc": "2026-11-11T08:00:51.737502+00:00",
+      "tokenization": "nonempty WikiText lines, no truncation, EOS after each line",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "train_tokens_per_epoch": 1048576
+  },
+  "epochs": 3,
+  "seed": 1234,
+  "lr": 5e-05,
+  "weight_decay": 0.01,
+  "device": 0,
+  "eval_tokens": 0,
+  "sample_ms": 200,
+  "warmup_steps": 3,
+  "profile_wait": 2,
+  "profile_warmup": 2,
+  "profile_active": 8,
+  "profile_steps": 12,
+  "benchmark_iters": 3,
+  "benchmark_min_seconds": 0.2,
+  "benchmark_max_iters": 10000,
+  "graph_max_ms": 50.0,
+  "primary_reference": "baseline",
+  "config": {
+    "name": "matmul_bf16_4096",
+    "batch_size": 8,
+    "sequence_length": 512,
+    "precision": "fp32",
+    "attention": "eager",
+    "checkpoint": false,
+    "fused_optimizer": false,
+    "foreach_optimizer": false,
+    "tf32": false,
+    "grad_clip_norm": 0.0,
+    "workers": 0,
+    "persistent_workers": false,
+    "pin_memory": false,
+    "non_blocking": false,
+    "overlap_stream": false,
+    "item_reads": 0,
+    "monitor_sync_tensors": false,
+    "sync_multi": false,
+    "payload_bytes": 0,
+    "tags": false,
+    "workload": "matmul",
+    "size": 4096,
+    "fused_elementwise": false,
+    "tensor_dtype": "bf16",
+    "cuda_graph": false,
+    "transfer_direction": "h2d",
+    "sweep_group": ""
+  },
+  "kind": "clean",
+  "repeat": 0,
+  "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/matmul_bf16_4096/repeat_00",
+  "additional_comparison_controls": [
+    "matmul_fp32_4096",
+    "matmul_bf16_128"
+  ]
+}

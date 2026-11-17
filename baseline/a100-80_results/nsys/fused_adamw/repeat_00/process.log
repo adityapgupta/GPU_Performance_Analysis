@@ -1,0 +1,7 @@
+fused_adamw: epoch 1, 3.150 s
+Collecting data...
+Generating '/tmp/nsys-report-7822.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] capture.nsys-rep[1/1] [0%                          ] capture.nsys-rep[1/1] [5%                          ] capture.nsys-rep[1/1] [5%                          ] capture.nsys-rep[1/1] [6%                          ] capture.nsys-rep[1/1] [11%                         ] capture.nsys-rep[1/1] [=15%                        ] capture.nsys-rep[1/1] [==19%                       ] capture.nsys-rep[1/1] [===23%                      ] capture.nsys-rep[1/1] [====26%                     ] capture.nsys-rep[1/1] [=====30%                    ] capture.nsys-rep[1/1] [======35%                   ] capture.nsys-rep[1/1] [========40%                 ] capture.nsys-rep[1/1] [=========45%                ] capture.nsys-rep[1/1] [===========51%              ] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep
+Generated:
+	/home/s/spal/gpt/baseline/a100-80_results/nsys/fused_adamw/repeat_00/capture.nsys-rep

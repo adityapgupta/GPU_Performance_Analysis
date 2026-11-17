@@ -1,0 +1,3 @@
+scenario_fp32_multi_sync: epoch 1, 29.250 s
+scenario_fp32_multi_sync: epoch 2, 29.196 s
+scenario_fp32_multi_sync: epoch 3, 29.201 s

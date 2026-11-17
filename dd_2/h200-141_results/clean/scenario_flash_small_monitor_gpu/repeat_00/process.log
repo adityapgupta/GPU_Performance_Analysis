@@ -1,0 +1,3 @@
+scenario_flash_small_monitor_gpu: epoch 1, 53.273 s
+scenario_flash_small_monitor_gpu: epoch 2, 54.556 s
+scenario_flash_small_monitor_gpu: epoch 3, 54.624 s

@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "97b3f6dfbb74975485e75b74052d55ec2affb9a8867ddf9e328f2deaf6bb3e9c",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_fp32_small_item",
+    "attempt_started_utc": "2026-11-11T11:20:51.540012+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 204.9729392733425,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_fp32_small_item/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

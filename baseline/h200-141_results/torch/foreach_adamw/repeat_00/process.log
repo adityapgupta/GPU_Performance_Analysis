@@ -1,0 +1,5 @@
+USDT:2026-11-11 12:06:54 2462926:2462926 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-11 12:07:02 2462926:2462926 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-11 12:07:35 2462926:2462926 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-11 12:07:36 2462926:2462926 SyncActivityProfilerHandler.cpp:46] profiler_stop
+foreach_adamw: epoch 1, 21.417 s

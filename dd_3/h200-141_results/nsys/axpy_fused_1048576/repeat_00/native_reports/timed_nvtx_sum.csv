@@ -1,0 +1,5 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+57.4,333120,1,333120.0,333120.0,333120,333120,0.0,PushPop,:benchmark_measurement
+28.7,166830,12,13902.5,12185.0,11140,28740,4921.0,PushPop,:benchmark_operation
+13.8,80330,12,6694.2,5710.0,5270,15840,2920.5,PushPop,:axpy/fused
+

@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "fa0b2fcec1dd024e73b2bdbfcda8e1b568d7fa92462e805bf1944a43d8338649",
+  "outcome": "ok",
+  "row": {
+    "configuration": "opt_eager_sequence_1024",
+    "attempt_started_utc": "2026-11-11T04:30:31.325213+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 69.40666907001287,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/opt_eager_sequence_1024/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

@@ -1,0 +1,7 @@
+baseline: epoch 1, 1.393 s
+Collecting data...
+Generating '/tmp/nsys-report-4530.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] capture.nsys-rep[1/1] [0%                          ] capture.nsys-rep[1/1] [6%                          ] capture.nsys-rep[1/1] [10%                         ] capture.nsys-rep[1/1] [13%                         ] capture.nsys-rep[1/1] [=16%                        ] capture.nsys-rep[1/1] [==19%                       ] capture.nsys-rep[1/1] [===23%                      ] capture.nsys-rep[1/1] [====27%                     ] capture.nsys-rep[1/1] [=====32%                    ] capture.nsys-rep[1/1] [=======38%                  ] capture.nsys-rep[1/1] [=========43%                ] capture.nsys-rep[1/1] [==========48%               ] capture.nsys-rep[1/1] [===========51%              ] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep
+Generated:
+	/home/s/spal/gpt/dd_1/h200-141_results/nsys/baseline/repeat_00/capture.nsys-rep

@@ -1,0 +1,8 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+34.9,6297095,1,6297095.0,6297095.0,6297095,6297095,0.0,PushPop,:benchmark_measurement
+34.1,6159256,12,513271.3,470729.0,460189,923288,130568.4,PushPop,:benchmark_operation
+10.5,1896207,12,158017.3,146890.0,141920,267039,34671.0,PushPop,:raytrace/shadow
+8.2,1471518,12,122626.5,101415.0,98780,340399,68786.3,PushPop,:raytrace/intersect
+8.0,1443978,12,120331.5,115460.0,112240,153700,11956.4,PushPop,:raytrace/shade
+4.3,778879,12,64906.6,64910.0,60650,76960,4471.8,PushPop,:raytrace/output
+

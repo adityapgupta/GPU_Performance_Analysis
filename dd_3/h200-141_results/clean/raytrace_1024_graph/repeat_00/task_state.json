@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "a5365f49442260b63a6fcc9cb10cd22aea3744d866d21c357b3a4427a41945c6",
+  "outcome": "ok",
+  "row": {
+    "configuration": "raytrace_1024_graph",
+    "attempt_started_utc": "2026-11-11T17:41:58.611053+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.73521526530385,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/raytrace_1024_graph/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

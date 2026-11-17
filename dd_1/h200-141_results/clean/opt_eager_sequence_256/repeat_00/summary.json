@@ -1,0 +1,285 @@
+{
+  "status": "ok",
+  "kind": "clean",
+  "config": {
+    "name": "opt_eager_sequence_256",
+    "batch_size": 8,
+    "sequence_length": 256,
+    "precision": "amp_fp16",
+    "attention": "eager",
+    "checkpoint": false,
+    "fused_optimizer": false,
+    "foreach_optimizer": false,
+    "tf32": false,
+    "grad_clip_norm": 0.0,
+    "workers": 0,
+    "persistent_workers": false,
+    "pin_memory": false,
+    "non_blocking": false,
+    "overlap_stream": false,
+    "item_reads": 0,
+    "monitor_sync_tensors": false,
+    "sync_multi": false,
+    "payload_bytes": 0,
+    "tags": false,
+    "workload": "gpt2",
+    "size": 0,
+    "fused_elementwise": false,
+    "tensor_dtype": "fp32",
+    "cuda_graph": false,
+    "transfer_direction": "h2d",
+    "sweep_group": ""
+  },
+  "primary_reference": "baseline",
+  "additional_comparison_controls": [
+    "baseline",
+    "opt_eager_base"
+  ],
+  "environment": {
+    "gpu": {
+      "uuid": "GPU-6698ea9b-7910-ab91-6c3c-756270f350d6",
+      "name": "NVIDIA H200 NVL",
+      "total_memory_bytes": 150109880320,
+      "compute_capability": [
+        9,
+        0
+      ],
+      "logical_cuda_device": 0,
+      "CUDA_VISIBLE_DEVICES": "0"
+    },
+    "nvidia_smi_environment": {
+      "fields": [
+        "driver_version",
+        "pci.bus_id",
+        "pstate",
+        "clocks.sm",
+        "clocks.mem",
+        "power.limit"
+      ],
+      "raw_csv": "580.178.04, 00000000:71:00.0, P0, 1785, 3201, 600.00",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "torch": "2.14.1+cu126",
+    "transformers": "4.57.6",
+    "datasets": "3.6.0",
+    "cuda_runtime": "12.6",
+    "cudnn": 91002,
+    "cpu_threads": 48,
+    "TF32": false,
+    "fp32_settings": {
+      "api": "fp32_precision",
+      "global": "ieee",
+      "cuda_matmul": "ieee",
+      "cudnn": "ieee"
+    }
+  },
+  "seed": 1234,
+  "lr": 5e-05,
+  "weight_decay": 0.01,
+  "snapshot": {
+    "path": "/home/s/spal/gpt/dd_1/h200-141_results/clean/opt_eager_sequence_256/repeat_00/token_cache/wikitext2_ef007d66740c15e6.pt",
+    "metadata": {
+      "format": 1,
+      "dataset": "Salesforce/wikitext",
+      "dataset_config": "wikitext-2-raw-v1",
+      "requested_dataset_revision": "main",
+      "requested_model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "split_info": {
+        "train": {
+          "tokenize_seconds": 2.5723545108921826,
+          "tokenize_cpu_seconds": 2.5737301110000015,
+          "flatten_and_tensorize_seconds": 0.15455124014988542,
+          "flatten_and_tensorize_cpu_seconds": 0.15462301700000047,
+          "tokens": 2415651,
+          "dataset_fingerprint": "5d4fb603254a7a5b",
+          "token_sha256": "9113c26218afe4d07abb9abb9a48d8cfc91d035001a3854d9a7b14e508ad36b3"
+        },
+        "validation": {
+          "tokenize_seconds": 0.2759061912074685,
+          "tokenize_cpu_seconds": 0.2760591750000003,
+          "flatten_and_tensorize_seconds": 0.026068244129419327,
+          "flatten_and_tensorize_cpu_seconds": 0.026071584000000314,
+          "tokens": 249750,
+          "dataset_fingerprint": "51d84d52d095f90d",
+          "token_sha256": "5d5fe084deb9f31880a9efdf6c2f451317317b5318d21424351f4a0b150a70a7"
+        },
+        "test": {
+          "tokenize_seconds": 0.28597678197547793,
+          "tokenize_cpu_seconds": 0.2858638510000002,
+          "flatten_and_tensorize_seconds": 0.019167699851095676,
+          "flatten_and_tensorize_cpu_seconds": 0.01916958099999988,
+          "tokens": 286178,
+          "dataset_fingerprint": "a46124b21ac53738",
+          "token_sha256": "aeca86a99b20855847f0f1e088c1ad09c649699bed2c58d215ea90e5e6dc3e0c"
+        }
+      },
+      "created_utc": "2026-11-11T04:29:34.770872+00:00",
+      "tokenization": "nonempty WikiText lines, no truncation, EOS after each line",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "train_tokens_per_epoch": 1048576
+  },
+  "preprocessing_mode": "fresh_per_worker",
+  "measurement_scope": "full_training",
+  "epochs": [
+    {
+      "epoch": 1,
+      "measurement_scope": "full_training",
+      "steps": 512,
+      "training_seconds": 15.709311321843415,
+      "wall_ms_per_step": 30.68224867547542,
+      "host_perf_counter_start": 2259195.327774628,
+      "host_perf_counter_end": 2259211.03708595,
+      "input_tokens": 1048576,
+      "predicted_tokens": 1044480,
+      "input_tokens_per_second": 66748.69308509919,
+      "training_loss": 3.4211716651916504,
+      "peak_allocated_bytes": 5043896832,
+      "peak_reserved_bytes": 5706350592,
+      "useful_flops_per_second_estimate": 51363369236090.734,
+      "flops_per_second_with_recompute_estimate": 51363369236090.734,
+      "grad_scaler_scale": 8192.0
+    },
+    {
+      "epoch": 2,
+      "measurement_scope": "full_training",
+      "steps": 512,
+      "training_seconds": 16.10911639779806,
+      "wall_ms_per_step": 31.46311796444934,
+      "host_perf_counter_start": 2259211.042532851,
+      "host_perf_counter_end": 2259227.151649249,
+      "input_tokens": 1048576,
+      "predicted_tokens": 1044480,
+      "input_tokens_per_second": 65092.08662390253,
+      "training_loss": 3.152508020401001,
+      "peak_allocated_bytes": 5043896832,
+      "peak_reserved_bytes": 5706350592,
+      "useful_flops_per_second_estimate": 50088604361865.31,
+      "flops_per_second_with_recompute_estimate": 50088604361865.31,
+      "grad_scaler_scale": 8192.0
+    },
+    {
+      "epoch": 3,
+      "measurement_scope": "full_training",
+      "steps": 512,
+      "training_seconds": 15.659881149884313,
+      "wall_ms_per_step": 30.5857053708678,
+      "host_perf_counter_start": 2259227.15710528,
+      "host_perf_counter_end": 2259242.81698643,
+      "input_tokens": 1048576,
+      "predicted_tokens": 1044480,
+      "input_tokens_per_second": 66959.38429952557,
+      "training_loss": 3.001758098602295,
+      "peak_allocated_bytes": 5043896832,
+      "peak_reserved_bytes": 5706350592,
+      "useful_flops_per_second_estimate": 51525496914419.734,
+      "flops_per_second_with_recompute_estimate": 51525496914419.734,
+      "grad_scaler_scale": 8192.0
+    }
+  ],
+  "runtime_tags": false,
+  "preprocessing": {
+    "timings": {
+      "dataset_load_seconds": 3.693923174869269,
+      "dataset_load_cpu_seconds": 0.1804163299999999,
+      "tokenizer_load_seconds": 0.11475515924394131,
+      "tokenizer_load_cpu_seconds": 0.10185242700000074,
+      "source": "new_token_snapshot",
+      "total_seconds": 7.211063763126731,
+      "total_cpu_seconds": 3.6497120560000003,
+      "cpu_profiler_enabled": false,
+      "tags_enabled": false
+    },
+    "snapshot": {
+      "format": 1,
+      "dataset": "Salesforce/wikitext",
+      "dataset_config": "wikitext-2-raw-v1",
+      "requested_dataset_revision": "main",
+      "requested_model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+      "split_info": {
+        "train": {
+          "tokenize_seconds": 2.5723545108921826,
+          "tokenize_cpu_seconds": 2.5737301110000015,
+          "flatten_and_tensorize_seconds": 0.15455124014988542,
+          "flatten_and_tensorize_cpu_seconds": 0.15462301700000047,
+          "tokens": 2415651,
+          "dataset_fingerprint": "5d4fb603254a7a5b",
+          "token_sha256": "9113c26218afe4d07abb9abb9a48d8cfc91d035001a3854d9a7b14e508ad36b3"
+        },
+        "validation": {
+          "tokenize_seconds": 0.2759061912074685,
+          "tokenize_cpu_seconds": 0.2760591750000003,
+          "flatten_and_tensorize_seconds": 0.026068244129419327,
+          "flatten_and_tensorize_cpu_seconds": 0.026071584000000314,
+          "tokens": 249750,
+          "dataset_fingerprint": "51d84d52d095f90d",
+          "token_sha256": "5d5fe084deb9f31880a9efdf6c2f451317317b5318d21424351f4a0b150a70a7"
+        },
+        "test": {
+          "tokenize_seconds": 0.28597678197547793,
+          "tokenize_cpu_seconds": 0.2858638510000002,
+          "flatten_and_tensorize_seconds": 0.019167699851095676,
+          "flatten_and_tensorize_cpu_seconds": 0.01916958099999988,
+          "tokens": 286178,
+          "dataset_fingerprint": "a46124b21ac53738",
+          "token_sha256": "aeca86a99b20855847f0f1e088c1ad09c649699bed2c58d215ea90e5e6dc3e0c"
+        }
+      },
+      "created_utc": "2026-11-11T04:29:34.770872+00:00",
+      "tokenization": "nonempty WikiText lines, no truncation, EOS after each line",
+      "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+    },
+    "cache_file": "/home/s/spal/gpt/dd_1/h200-141_results/clean/opt_eager_sequence_256/repeat_00/token_cache/wikitext2_ef007d66740c15e6.pt"
+  },
+  "loader_input_tokens": 1048576,
+  "cached_tokens_load_and_reshape_seconds": 0.031151283998042345,
+  "model_load_seconds": 0.7066268688067794,
+  "attention_implementation": "eager",
+  "attention_adapter": {
+    "policy": "native"
+  },
+  "causality_guard": {
+    "passed": true,
+    "prefix_max_abs_difference": 0.0,
+    "suffix_max_abs_difference": 37.75,
+    "causal_semantics_verified": true,
+    "mask_policy": "native",
+    "flash_vs_math_checked": false
+  },
+  "warmup_seconds": 0.12054132902994752,
+  "flops_definition": {
+    "useful_flops_per_step_estimate": 1575943667712,
+    "flops_per_step_with_recompute_estimate": 1575943667712
+  },
+  "evaluation": {
+    "validation": {
+      "loss": 3.1776565779054335,
+      "perplexity": 23.99046783484301,
+      "next_token_accuracy": 0.4160341079415086,
+      "predicted_tokens": 248857,
+      "input_tokens": 249344,
+      "seconds": 2.476562914904207,
+      "evaluation_precision": "fp32",
+      "attention": "eager",
+      "sequence_length": 512,
+      "batch_size": 8,
+      "discarded_tail_tokens": 406
+    },
+    "test": {
+      "loss": 3.1614656248958837,
+      "perplexity": 23.60516690912874,
+      "next_token_accuracy": 0.41880773520190223,
+      "predicted_tokens": 285138,
+      "input_tokens": 285696,
+      "seconds": 2.7870812588371336,
+      "evaluation_precision": "fp32",
+      "attention": "eager",
+      "sequence_length": 512,
+      "batch_size": 8,
+      "discarded_tail_tokens": 482
+    }
+  },
+  "worker_measured_seconds": 69.40825837897137
+}

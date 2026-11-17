@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "1eeb11cc2add5e7f6e6bb1261be2e17b108c8296f13f1e021d6fb913a2b30895",
+  "outcome": "ok",
+  "row": {
+    "configuration": "combined_small_batch_item",
+    "attempt_started_utc": "2026-11-11T10:58:06.448296+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 204.68040930014104,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/combined_small_batch_item/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

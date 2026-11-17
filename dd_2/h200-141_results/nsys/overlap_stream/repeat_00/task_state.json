@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "2255437de71a0cc6eec22d6d2f2f3dad2a6bf6dac1482a87cec2ba8e61379c34",
+  "outcome": "ok",
+  "row": {
+    "configuration": "overlap_stream",
+    "attempt_started_utc": "2026-11-11T12:17:21.751138+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 110.93331063073128,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/nsys/overlap_stream/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "cf6b48798d4645ea79946d7ab441eec85b88038073655edbb9826d77e11501e2",
+  "outcome": "ok",
+  "row": {
+    "configuration": "foreach_adamw",
+    "attempt_started_utc": "2026-11-11T04:05:38.485156+00:00",
+    "kind": "torch",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 114.77881348601659,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/baseline/a100-80_results/torch/foreach_adamw/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

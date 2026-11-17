@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "9809b1b8276007ff9e0ed7cfe2436e21369f5164852352aad85ea858dbfdbdeb",
+  "outcome": "ok",
+  "row": {
+    "configuration": "combined_amp_flash_fused",
+    "attempt_started_utc": "2026-11-11T04:21:15.118935+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 52.923530623316765,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/combined_amp_flash_fused/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "f59f6ddc6f2c41167670d729431965c02234b6468e14ffb14a9cd6d5e9a10b7e",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_fp32_pinned_blocking",
+    "attempt_started_utc": "2026-11-11T11:05:19.666024+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 107.0982439480722,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_fp32_pinned_blocking/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

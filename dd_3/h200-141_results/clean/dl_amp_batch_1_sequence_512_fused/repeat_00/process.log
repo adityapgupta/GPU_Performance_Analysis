@@ -1,0 +1,3 @@
+dl_amp_batch_1_sequence_512_fused: epoch 1, 40.346 s
+dl_amp_batch_1_sequence_512_fused: epoch 2, 40.064 s
+dl_amp_batch_1_sequence_512_fused: epoch 3, 39.731 s

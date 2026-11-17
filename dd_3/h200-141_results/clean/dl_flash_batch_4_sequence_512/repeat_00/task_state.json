@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "ca2a2fc459598aedfdef9101a0ba82bc9cc7de0cab58dd6c75a2b2cb127e38f4",
+  "outcome": "ok",
+  "row": {
+    "configuration": "dl_flash_batch_4_sequence_512",
+    "attempt_started_utc": "2026-11-11T08:40:13.516175+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 61.147499590180814,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/dl_flash_batch_4_sequence_512/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

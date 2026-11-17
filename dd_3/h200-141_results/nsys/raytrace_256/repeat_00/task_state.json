@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "99842199b15247ab0435849761440e43fcf7128f807e0d9f79e203d518783b20",
+  "outcome": "ok",
+  "row": {
+    "configuration": "raytrace_256",
+    "attempt_started_utc": "2026-11-11T17:48:17.443152+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 36.0680917580612,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/nsys/raytrace_256/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

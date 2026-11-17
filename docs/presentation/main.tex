@@ -1,0 +1,283 @@
+\documentclass[10pt,aspectratio=169]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\usepackage{amsmath}
+\graphicspath{{assets/}}
+
+\definecolor{Navy}{HTML}{17324D}
+\definecolor{Teal}{HTML}{087F8C}
+\definecolor{Blue}{HTML}{536FAE}
+\definecolor{Muted}{HTML}{657786}
+\setbeamercolor{normal text}{fg=Navy,bg=white}
+\setbeamercolor{frametitle}{fg=Navy}
+\setbeamercolor{structure}{fg=Teal}
+\setbeamercolor{itemize item}{fg=Teal}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{normal text}{size=\normalsize}
+\setbeamersize{text margin left=.65cm,text margin right=.65cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{itemize items}[circle]
+\setbeamertemplate{frametitle}{\vspace{.14cm}\insertframetitle\par\vspace{.08cm}{\color{Teal}\hrule height .6pt}\vspace{.08cm}}
+\def\slidesource{}
+\newcommand{\src}[1]{\gdef\slidesource{#1}}
+\setbeamertemplate{footline}{%
+  \hfill\begin{minipage}[c][.43cm][c]{.95cm}
+  {\raggedleft\color{Muted}\fontsize{7}{8}\selectfont\insertframenumber/\inserttotalframenumber\par}
+  \end{minipage}\hspace{.65cm}\par\vspace{.07cm}}
+\newcommand{\lead}[1]{{\large #1}\par\vspace{.10cm}}
+\newcommand{\takeaway}[1]{\vspace{.12cm}{\color{Teal}\rule{.65cm}{1.5pt}}\quad\textbf{#1}\par}
+\newcommand{\minihead}[1]{{\color{Teal}\bfseries #1}\par\vspace{.09cm}}
+\newcommand{\metric}[2]{{\color{Teal}\LARGE\bfseries #1}\par{\small #2\par}}
+\hypersetup{pdftitle={GPT-2 fine-tuning: GPU performance analysis},pdfauthor={Aditya, Saurav, Jayant, Atharva, Qui},colorlinks=true,urlcolor=Teal}
+
+\newsavebox{\FlashTraceBox}
+\newlength{\FlashTrimBottom}
+\newlength{\FlashTrimTop}
+\begin{document}
+
+% 1. Introduction
+\src{Sources: gpu/actual/run.py and saved run summaries. Hardware: one NVIDIA A100 80 GB PCIe on the SoC compute cluster.}
+\begin{frame}[plain,c]
+\centering
+{\fontsize{27}{32}\selectfont\bfseries GPU Performance Analysis\par
+GPT-2 Fine-tuning on WikiText-2\par(Group 4)\par}
+\vspace{1.15cm}
+{\large Aditya\quad Saurav\quad Jayant\quad Atharva\quad Qui\par}
+\end{frame}
+
+% 2. Baseline settings and measured results.
+\src{Sources: actual/baseline\_noflash/summary.json and gpu\_samples.csv.}
+\begin{frame}[t]{Baseline results}
+\vspace{.30cm}
+\begin{itemize}
+\setlength{\itemsep}{.25cm}
+\item \textbf{Setup:} Eager attention, Fused AdamW.
+\item \textbf{Input:} Batch size 8, context length 512, two DataLoader workers.
+\item \textbf{Mean epoch time:} 53.14 s over three epochs.
+\item \textbf{Training throughput:} 44.94 k input tokens/s.
+\item \textbf{Mean GPU utilization:} 98.0\% during training.
+\item \textbf{Peak GPU memory:} 12,041 MiB device usage; 9,974 MiB allocated to tensors.
+\item \textbf{Data preparation:} 9.69 s once; DataLoader wait 0.078 ms/step.
+\item \textbf{CPU-to-GPU transfer:} 32 KiB/step, 0.016 ms mean event interval.
+\end{itemize}
+\end{frame}
+
+% 3. Requested screenshot and corrected attention distribution.
+\src{Sources: Trace interpretations\_Jayant.pdf, p. 3; actual PyTorch trace. Distribution uses real GPU kernels correlated to 120 CPU attention-core calls.}
+\begin{frame}[t]{Eager attention breaks one operation into many GPU launches}
+\vspace{-.04cm}
+\begin{center}
+  \includegraphics[width=\textwidth,height=4.3cm,keepaspectratio]{baseline_trace_page3_1.png}\par
+\end{center}
+\vspace{-.04cm}
+\includegraphics[width=\textwidth,height=.95cm,keepaspectratio]{03_attention_strip.pdf}\par
+\takeaway{Softmax is 13\% of forward attention-core kernel time.}
+\end{frame}
+
+% 4. Optimization roadmap grouped into subsections.
+\src{Sources: actual, dd\_1, dd\_2 and dd\_3 runners and summaries.}
+\begin{frame}[t]{Three levels of optimization}
+\vspace{.12cm}
+\minihead{Basic optimizations}
+\begin{itemize}
+\setlength{\itemsep}{.10cm}
+\item Batch-size tuning: Throughput versus Memory consumption.
+\item Context-length tuning: Context requirements versus runtime and memory.
+\end{itemize}
+\vspace{.16cm}
+\minihead{Intermediate optimizations}
+\begin{itemize}
+\setlength{\itemsep}{.10cm}
+\item AMP mixed precision: Runtime, memory and accuracy versus FP32.
+\item Gradient checkpointing: Reduced activation memory through recomputation.
+\item Fused operations: Fused AdamW is already enabled in the baseline.
+\item Scheduling: Scalar-read and small-batch tests; CUDA-stream transfer overlap.
+\end{itemize}
+\vspace{.16cm}
+\minihead{Advanced optimizations}
+\begin{itemize}
+\item FlashAttention: Fused attention-core operations and less memory traffic.
+\end{itemize}
+% Baseline launch evidence and measurement-boundary notes remain omitted.
+% An isolated fused/unfused optimizer ablation was not recorded.
+\end{frame}
+
+% 5. Batch-size scaling: separate throughput and memory charts.
+\src{Source: dd\_3/bench\_flash/summary.json. Synthetic GPU-resident inputs; three warmup steps and ten measured steps per point.}
+\begin{frame}[t]{Impact of batch size}
+\lead{Context length 512, BF16 AMP, Flash SDPA.}
+\vspace{.12cm}
+\includegraphics[width=\textwidth]{05_batch_scaling.pdf}\par
+\takeaway{Batch 8 to 32: 12.6\% more throughput, 3.3$\times$ memory.}
+\vspace{.08cm}
+\small Throughput gains flatten after batch 8 while memory keeps growing.
+\end{frame}
+
+% 6. Context-length scaling: separate throughput and memory charts.
+\src{Source: dd\_3/bench\_flash/summary.json. Synthetic GPU-resident inputs; three warmup steps and ten measured steps per point.}
+\begin{frame}[t]{Impact of context length}
+\lead{Batch size 8, BF16 AMP, Flash SDPA.}
+\vspace{.12cm}
+\includegraphics[width=\textwidth]{06_context_scaling.pdf}\par
+\takeaway{512 to 1,024 tokens: 4.2\% more throughput, 78\% more memory.}
+\vspace{.08cm}
+\small Choose context length for the task's needs, alongside throughput.
+\end{frame}
+
+% 6. Precision comparison without checkpointing.
+\src{Source: dd\_1/comparison.json. Eager attention; mean epoch time from epochs 2--3. Accuracy is final held-out test next-token accuracy.}
+\begin{frame}[t]{FP32 vs BF16 AMP without checkpointing}
+\vspace{.15cm}
+\includegraphics[width=\textwidth]{06_precision_without_checkpoint.pdf}\par
+\takeaway{3.04$\times$ faster, with 17.7\% less allocated memory.}
+\vspace{.08cm}
+\small Test accuracy changes by $-0.0885$ percentage points.
+\end{frame}
+
+% 7. Precision comparison with checkpointing enabled.
+\src{Source: dd\_1/comparison.json. Matched eager-attention runs with and without checkpointing; mean epoch time from epochs 2--3. Hatched bars enable checkpointing.}
+\begin{frame}[t]{FP32 vs BF16 AMP: effect of checkpointing}
+\vspace{.15cm}
+\includegraphics[width=\textwidth]{07_precision_with_checkpoint.pdf}\par
+\takeaway{With AMP fixed: 51.4\% less memory, 29.1\% more epoch time.}
+\vspace{.08cm}
+\small Recorded eager-model evaluation results are unchanged.\par
+\takeaway{Use checkpointing when memory limits the feasible batch size.}
+\end{frame}
+
+% Communication: deliberate bottlenecks and profiler evidence.
+\src{Sources: dd\_2/comparison\_dd2.json and PyTorch profiler summaries. Fixed token budget per epoch; profiler evidence covers five captured steps.}
+\begin{frame}[t]{Deliberate bottlenecks and their measured impact}
+\small\textbf{B8:} 8 sequences per step. \textbf{B1:} small batch, 1 sequence per step.\par
+\textbf{Multiple syncs:} loss and gradient-norm \texttt{.item()} calls plus a small logits \texttt{.cpu()} copy.\par
+\vspace{.08cm}
+\includegraphics[width=\textwidth]{09_deliberate_bottlenecks.pdf}\par
+\takeaway{Small batch B1: 5.76$\times$ slower for the same token budget.}
+\vspace{.08cm}
+\small B1 needs 512 steps per epoch versus 64 for B8: per-step overhead repeats 8$\times$ as often.\par
+CPU time includes GPU waits; no measurable batch-8 slowdown was established for scalar reads.
+\end{frame}
+
+% Scheduling: original screenshots establish concurrent copy and kernel execution.
+\src{Sources: Trace interpretations\_Jayant.pdf, p. 9; dd\_2/comparison\_dd2.json. Deliberate transfer stress test: 512 MiB payload per batch of eight.}
+\begin{frame}[t]{Separate CUDA streams overlap transfer and compute}
+\small Pinned host memory and \texttt{non\_blocking=True} in both cases.\par
+\vspace{.12cm}
+\minihead{Same stream: transfer executes between compute kernels}
+\includegraphics[width=\textwidth,height=2.3cm,keepaspectratio]{09_stream_proof_1.png}\par
+\vspace{.08cm}
+\minihead{Separate streams: H2D on stream 13 overlaps kernels on stream 7}
+\includegraphics[width=\textwidth]{09_stream_proof_2.png}\par
+\vspace{.20cm}
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}\metric{5.76 s}{Same-stream epoch time}
+\column{.31\textwidth}\metric{4.31 s}{Separate-stream epoch time}
+\column{.31\textwidth}\metric{25.2\%}{Less epoch time}
+\end{columns}
+\vspace{.14cm}
+\small Overlap hides part of the copy latency, using an extra 0.5 GiB buffer.
+\end{frame}
+
+% 8. FlashAttention mechanism: editable diagram.
+\src{Method: \href{https://arxiv.org/abs/2205.14135}{Dao et al., FlashAttention (2022)}. Diagram is schematic; the experiment uses PyTorch's Flash SDPA backend.}
+\begin{frame}[t]{FlashAttention keeps intermediate tiles on the GPU chip}
+\lead{Compute $O=\mathrm{softmax}(QK^{\mathsf T}/\sqrt{d})V$ while reducing HBM traffic.}
+\centering
+\begin{tikzpicture}[font=\small,>=Latex,
+ mem/.style={draw=Blue,line width=.7pt,fill=Blue!5,align=center,minimum height=.85cm},
+ tile/.style={draw=Teal,line width=.8pt,fill=Teal!7,align=center},
+ arr/.style={->,line width=.9pt,color=Muted}]
+\node[anchor=west,font=\large\bfseries,text=Blue] at (0,3.35) {Eager attention};
+\node[anchor=west,font=\large\bfseries,text=Teal] at (7.3,3.35) {FlashAttention};
+\node[mem,minimum width=5.8cm] (eq) at (2.9,2.5) {HBM: $Q$, $K$, $V$};
+\node[mem,minimum width=5.8cm] (es) at (2.9,1.05) {HBM: full score and probability matrices\\$S, P\in\mathbb{R}^{B\times H\times L\times L}$};
+\node[mem,minimum width=5.8cm] (eo) at (2.9,-.4) {HBM: output $O$};
+\draw[arr] (eq)--node[right,font=\footnotesize]{separate kernels} (es);
+\draw[arr] (es)--node[right,font=\footnotesize]{write and read intermediates} (eo);
+\node[mem,minimum width=5.8cm] (fq) at (10.2,2.5) {HBM: $Q$, $K$, $V$};
+\node[tile,minimum width=5.8cm,minimum height=1.15cm] (ft) at (10.2,.92) {On-chip tile: scores, softmax, $PV$\\Running row maximum and normalization};
+\node[mem,minimum width=5.8cm] (fo) at (10.2,-.65) {HBM: output $O$ + small row statistics};
+\draw[arr] (fq)--node[right,font=\footnotesize]{load tiles} (ft);
+\draw[arr] (ft)--node[right,font=\footnotesize]{output write} (fo);
+\end{tikzpicture}
+\par\vspace{.22cm}
+\raggedright
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}\small\textbf{Tiling + online softmax:} Keep temporary scores on-chip. Save compact row statistics for backward recomputation.
+\column{.48\textwidth}\small\textbf{Faster dense attention:} Arithmetic complexity reduces from quadratic to linear in the context length, with a smaller memory footprint.
+\end{columns}
+\end{frame}
+
+% 9. Flash trace evidence using the user's original screenshot.
+\src{Source: user-supplied ProfilerStep 8 screenshot; aggregate statistics from actual PyTorch traces, excluding GPU annotation ranges.}
+\begin{frame}[t]{The Flash trace confirms a fused attention backend}
+\sbox{\FlashTraceBox}{\includegraphics{12_flash_trace_user.png}}
+\setlength{\FlashTrimBottom}{.30\ht\FlashTraceBox}
+\setlength{\FlashTrimTop}{.035\ht\FlashTraceBox}
+\includegraphics[width=\textwidth,trim=0pt \FlashTrimBottom{} 0pt \FlashTrimTop{},clip]{12_flash_trace_user.png}\par
+\vspace{.12cm}
+\begin{columns}[T,onlytextwidth]
+\column{.31\textwidth}
+\metric{21.8\% fewer}{GPU kernels}
+\small 13,872 vs 10,852
+\column{.31\textwidth}
+\metric{27.2\% less}{Summed GPU kernel time}
+\small 883.3 vs 643.3 ms
+\column{.31\textwidth}
+\metric{27.6\% less}{CPU launch API time}
+\small 116.6 vs 84.5 ms
+\end{columns}
+\vspace{.15cm}
+\small Eager vs Flash totals across ten captured steps.
+\end{frame}
+
+% 10. Matched actual eager versus Flash performance.
+\src{Sources: actual/baseline\_noflash/summary.json and baseline\_flash/summary.json. Same BF16, batch 8, sequence 512 and fused AdamW; no deep profiler in epoch timings.}
+\begin{frame}[t]{Flash reduces training time and allocated memory}
+\lead{The matched attention comparison keeps BF16 AMP and the training setup fixed.}
+\includegraphics[width=\textwidth]{13_flash_throughput_memory.pdf}\par
+\vspace{.25cm}
+\begin{columns}[T,onlytextwidth]
+\column{.48\textwidth}
+\minihead{Mean training time per epoch}
+\small Eager: \textbf{53.14 s}; Flash: \textbf{39.36 s}.\\[.08cm]
+Mean over three epochs.
+\column{.48\textwidth}
+\minihead{A smaller working set}
+\small Allocated memory: \textbf{9.74 to 7.77 GiB}.\\[.08cm]
+Reserved and device memory also decrease.
+\end{columns}
+\takeaway{Utilization alone does not measure completed work.}
+\end{frame}
+
+% 12. Results and conclusion.
+\src{Source: dd\_1/comparison.json, all six configurations. Steady time is mean epochs 2--3. Cross-directory timing is not combined because sampled GPU clocks differ.}
+\begin{frame}[t]{Choose the optimization for the constraint that matters}
+\vspace{.18cm}
+\begin{columns}[T,onlytextwidth]
+\column{.58\textwidth}
+\includegraphics[width=\linewidth]{12_tradeoff.pdf}\par
+\column{.38\textwidth}
+\minihead{If speed is the constraint}
+\small Use AMP, increase batch until returns flatten, and reduce attention traffic.\\[.17cm]
+\minihead{If memory is the constraint}
+\small Checkpoint activations. With AMP, memory falls 51\% at a 29\% time cost.\\[.17cm]
+\minihead{If the GPU waits for inputs}
+\small Pin memory and overlap transfers when copy cost is material.
+\end{columns}
+\vspace{.18cm}
+\takeaway{Match the method to the limiting resource.}
+\vspace{.12cm}
+\end{frame}
+
+\begin{frame}[plain,c]
+\centering
+{\fontsize{34}{39}\selectfont\bfseries Thank you}\par
+\vspace{.65cm}
+{\Large Questions?}
+\end{frame}
+
+\end{document}

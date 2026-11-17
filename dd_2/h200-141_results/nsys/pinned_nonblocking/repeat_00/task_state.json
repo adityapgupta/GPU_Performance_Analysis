@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "b52acf7750c6f39a5e810b0010c43be60fcd701b16099cf78da774f026979860",
+  "outcome": "ok",
+  "row": {
+    "configuration": "pinned_nonblocking",
+    "attempt_started_utc": "2026-11-11T12:15:32.504254+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 106.78001054376364,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/nsys/pinned_nonblocking/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

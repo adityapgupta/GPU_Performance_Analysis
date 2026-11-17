@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "3025765271be25acdd657db46d620d6f37cabfd670237fbd97e7a23f6e42fa96",
+  "outcome": "ok",
+  "row": {
+    "configuration": "amp_fp16_checkpoint",
+    "attempt_started_utc": "2026-11-11T06:04:07.369475+00:00",
+    "kind": "torch",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 101.28259168891236,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/torch/amp_fp16_checkpoint/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

@@ -1,0 +1,3 @@
+foreach_adamw: epoch 1, 68.757 s
+foreach_adamw: epoch 2, 68.890 s
+foreach_adamw: epoch 3, 68.742 s

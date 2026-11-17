@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "cb67ec629bdc513ae3dadd98da50e8bba7481990318e4971b650ca4d255a0c51",
+  "outcome": "ok",
+  "row": {
+    "configuration": "capacity_amp_fp16_flash_ckpt0_batch_64",
+    "attempt_started_utc": "2026-11-11T05:44:06.741996+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 47.371377049945295,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/capacity_amp_fp16_flash_ckpt0_batch_64/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

@@ -1,0 +1,3 @@
+amp_bf16_checkpoint: epoch 1, 17.207 s
+amp_bf16_checkpoint: epoch 2, 17.186 s
+amp_bf16_checkpoint: epoch 3, 17.170 s

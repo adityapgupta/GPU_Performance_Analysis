@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "c586bf2358487cdb707a0c42c9c1e631d786c887c1abc528083882da04ea17a2",
+  "outcome": "ok",
+  "row": {
+    "configuration": "opt_flash_fused",
+    "attempt_started_utc": "2026-11-11T04:42:23.118469+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 52.507061623968184,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/opt_flash_fused/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

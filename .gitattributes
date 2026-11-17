@@ -1,0 +1,2 @@
+fixed/results/rnn_nsys.nsys-rep filter=lfs diff=lfs merge=lfs -text
+fixed/results/trace_rnn_model.json filter=lfs diff=lfs merge=lfs -text

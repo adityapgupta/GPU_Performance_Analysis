@@ -1,0 +1,3 @@
+opt_eager_batch_16: epoch 1, 11.884 s
+opt_eager_batch_16: epoch 2, 11.858 s
+opt_eager_batch_16: epoch 3, 11.859 s

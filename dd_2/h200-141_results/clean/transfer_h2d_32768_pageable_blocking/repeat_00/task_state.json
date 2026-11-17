@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "bc0d54331958bbfb58f7a097de870c9e0323c9171ee443e2487cf5a727ff5337",
+  "outcome": "ok",
+  "row": {
+    "configuration": "transfer_h2d_32768_pageable_blocking",
+    "attempt_started_utc": "2026-11-11T12:11:46.159843+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.891260758973658,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/transfer_h2d_32768_pageable_blocking/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "preallocated_host_device_buffers",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

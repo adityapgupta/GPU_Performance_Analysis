@@ -1,0 +1,244 @@
+{
+  "training_range_filter_supported": true,
+  "exports": [
+    {
+      "scope": "whole",
+      "report": "cuda_api_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/whole_cuda_api_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_api_sum",
+        "--format",
+        "csv",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "whole",
+      "report": "cuda_api_trace",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/whole_cuda_api_trace.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_api_trace",
+        "--format",
+        "csv",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "whole",
+      "report": "cuda_gpu_kern_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/whole_cuda_gpu_kern_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_kern_sum",
+        "--format",
+        "csv",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "whole",
+      "report": "cuda_gpu_trace",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/whole_cuda_gpu_trace.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_trace",
+        "--format",
+        "csv",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "whole",
+      "report": "nvtx_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/whole_nvtx_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "nvtx_sum",
+        "--format",
+        "csv",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "whole",
+      "report": "cuda_gpu_mem_time_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/whole_cuda_gpu_mem_time_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_mem_time_sum",
+        "--format",
+        "csv",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "whole",
+      "report": "cuda_gpu_mem_size_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/whole_cuda_gpu_mem_size_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_mem_size_sum",
+        "--format",
+        "csv",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "timed",
+      "report": "cuda_api_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/timed_cuda_api_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_api_sum",
+        "--format",
+        "csv",
+        "--filter-nvtx",
+        "train_epoch_1",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "timed",
+      "report": "cuda_api_trace",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/timed_cuda_api_trace.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_api_trace",
+        "--format",
+        "csv",
+        "--filter-nvtx",
+        "train_epoch_1",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "timed",
+      "report": "cuda_gpu_kern_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/timed_cuda_gpu_kern_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_kern_sum",
+        "--format",
+        "csv",
+        "--filter-nvtx",
+        "train_epoch_1",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "timed",
+      "report": "cuda_gpu_trace",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/timed_cuda_gpu_trace.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_trace",
+        "--format",
+        "csv",
+        "--filter-nvtx",
+        "train_epoch_1",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "timed",
+      "report": "nvtx_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/timed_nvtx_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "nvtx_sum",
+        "--format",
+        "csv",
+        "--filter-nvtx",
+        "train_epoch_1",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "timed",
+      "report": "cuda_gpu_mem_time_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/timed_cuda_gpu_mem_time_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_mem_time_sum",
+        "--format",
+        "csv",
+        "--filter-nvtx",
+        "train_epoch_1",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    },
+    {
+      "scope": "timed",
+      "report": "cuda_gpu_mem_size_sum",
+      "path": "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/native_reports/timed_cuda_gpu_mem_size_sum.csv",
+      "command": [
+        "/usr/local/bin/nsys",
+        "stats",
+        "--quiet",
+        "--report",
+        "cuda_gpu_mem_size_sum",
+        "--format",
+        "csv",
+        "--filter-nvtx",
+        "train_epoch_1",
+        "/home/s/spal/gpt/baseline/a100-80_results/nsys/baseline/repeat_00/capture.sqlite"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "note": "Unmodified native reports. Empty/unavailable reports are logged; the raw capture and SQLite remain available."
+}

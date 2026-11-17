@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "decaa6474c6a3f23938766f2d98455c358699a906d581516c240950305e7e3db",
+  "outcome": "ok",
+  "row": {
+    "configuration": "dl_amp_batch_32_sequence_512_fused",
+    "attempt_started_utc": "2026-11-11T17:23:49.083909+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 52.85272574191913,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/dl_amp_batch_32_sequence_512_fused/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

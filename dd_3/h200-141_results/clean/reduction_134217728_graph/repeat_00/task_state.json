@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "feba04fbc731157b10c58a17835b821dcf4be607669b9883afd4298375df82f8",
+  "outcome": "ok",
+  "row": {
+    "configuration": "reduction_134217728_graph",
+    "attempt_started_utc": "2026-11-11T17:41:33.458660+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.840681565925479,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/reduction_134217728_graph/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

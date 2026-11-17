@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "fe5fd008cf7619a488091905b4ec585855e401932b3c4f31881bee8dc38dc490",
+  "outcome": "ok",
+  "row": {
+    "configuration": "matmul_fp32_1024",
+    "attempt_started_utc": "2026-11-11T17:45:07.905750+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 38.98819127911702,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/nsys/matmul_fp32_1024/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

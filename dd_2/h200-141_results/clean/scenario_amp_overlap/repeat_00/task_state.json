@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "47dfb375a76c1a8ebc2802e6459eba0cad0c046c652cd764f6399bb972a6bbce",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_amp_overlap",
+    "attempt_started_utc": "2026-11-11T11:35:08.145345+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 60.78075823513791,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_amp_overlap/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

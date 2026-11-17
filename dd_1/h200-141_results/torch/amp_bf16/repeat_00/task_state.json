@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "cc8f9ddec08238fc72e3460ea65dd59a6041744a47c4e29a55d8ab26db5d8f36",
+  "outcome": "ok",
+  "row": {
+    "configuration": "amp_bf16",
+    "attempt_started_utc": "2026-11-11T05:59:16.378840+00:00",
+    "kind": "torch",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 79.7554632970132,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/torch/amp_bf16/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

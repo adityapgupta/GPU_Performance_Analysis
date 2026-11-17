@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "587ba7c316846ccc203c158730d1b9d9cabf2fa22015cb37ece7793fab12eddc",
+  "outcome": "ok",
+  "row": {
+    "configuration": "flash_fp16",
+    "attempt_started_utc": "2026-11-11T04:17:47.250054+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 55.56590785784647,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/flash_fp16/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

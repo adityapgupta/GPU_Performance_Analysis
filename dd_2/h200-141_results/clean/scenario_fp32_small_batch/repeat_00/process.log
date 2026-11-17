@@ -1,0 +1,3 @@
+scenario_fp32_small_batch: epoch 1, 55.285 s
+scenario_fp32_small_batch: epoch 2, 55.553 s
+scenario_fp32_small_batch: epoch 3, 55.697 s

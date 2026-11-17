@@ -1,0 +1,3 @@
+dl_flash_batch_8_sequence_512_fused: epoch 1, 9.228 s
+dl_flash_batch_8_sequence_512_fused: epoch 2, 9.174 s
+dl_flash_batch_8_sequence_512_fused: epoch 3, 9.207 s

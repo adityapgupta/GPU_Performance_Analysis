@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "d11519e7b3c35385d5dcefdac91bca7db20ae2dc0313af8ade9889b00a40c2f3",
+  "outcome": "ok",
+  "row": {
+    "configuration": "transfer_h2d_32768_pinned_nonblocking",
+    "attempt_started_utc": "2026-11-11T12:11:53.522993+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.3810992590151727,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/transfer_h2d_32768_pinned_nonblocking/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "preallocated_host_device_buffers",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

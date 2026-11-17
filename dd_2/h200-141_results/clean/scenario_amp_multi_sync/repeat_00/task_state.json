@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "43977e490d937a285b52e82e276f9b62044ad1e0502ae211fbe30c1c5a163797",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_amp_multi_sync",
+    "attempt_started_utc": "2026-11-11T11:38:13.530921+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 61.60404725885019,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_amp_multi_sync/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

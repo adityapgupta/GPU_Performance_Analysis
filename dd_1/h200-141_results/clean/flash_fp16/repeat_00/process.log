@@ -1,0 +1,3 @@
+flash_fp16: epoch 1, 10.266 s
+flash_fp16: epoch 2, 10.240 s
+flash_fp16: epoch 3, 10.238 s

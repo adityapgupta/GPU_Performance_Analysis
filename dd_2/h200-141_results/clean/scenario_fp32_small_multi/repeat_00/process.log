@@ -1,0 +1,3 @@
+scenario_fp32_small_multi: epoch 1, 64.318 s
+scenario_fp32_small_multi: epoch 2, 65.106 s
+scenario_fp32_small_multi: epoch 3, 64.973 s

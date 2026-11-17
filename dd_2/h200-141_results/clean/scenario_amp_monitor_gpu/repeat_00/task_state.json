@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "f929b314edd4a1e67a8b9854494354479c31cbdc333f6b124c1a333f40393eac",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_amp_monitor_gpu",
+    "attempt_started_utc": "2026-11-11T11:37:11.085900+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 62.4188413429074,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_amp_monitor_gpu/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "824791bb03ea2ef175e4aaad1494a597f36418fe77b76509ec53ac2bd4a95f85",
+  "outcome": "ok",
+  "row": {
+    "configuration": "amp_fp16",
+    "attempt_started_utc": "2026-11-11T05:57:19.023290+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 114.60951531492174,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/nsys/amp_fp16/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

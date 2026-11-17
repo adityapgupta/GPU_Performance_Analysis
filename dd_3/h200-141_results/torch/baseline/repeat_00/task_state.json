@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "d147b4d4efec405f09c4e4eb82dc6a40d6de400d4127476cae87a0740cb792b7",
+  "outcome": "ok",
+  "row": {
+    "configuration": "baseline",
+    "attempt_started_utc": "2026-11-11T17:42:04.323983+00:00",
+    "kind": "torch",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 72.57239451771602,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/torch/baseline/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

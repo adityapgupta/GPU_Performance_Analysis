@@ -1,0 +1,13 @@
+{
+  "command": [
+    "nvidia-smi",
+    "--id=GPU-4d14c7f1-2036-6f7f-89e9-6612a4643f71",
+    "--query-gpu=timestamp,uuid,utilization.gpu,utilization.memory,memory.used,memory.total,power.draw",
+    "--format=csv,noheader,nounits",
+    "--loop-ms=200"
+  ],
+  "sample_count": 652,
+  "ended_early": false,
+  "reader_error": null,
+  "meaning": "device-wide nvidia-smi utilization; not occupancy or fraction of peak FLOP/s"
+}

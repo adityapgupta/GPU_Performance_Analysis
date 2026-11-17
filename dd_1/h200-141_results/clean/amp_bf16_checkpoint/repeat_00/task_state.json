@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "c41acee36f9be784f8ae2fe4459ac31a1628233cfd9c9e5cfbe14a67ea258817",
+  "outcome": "ok",
+  "row": {
+    "configuration": "amp_bf16_checkpoint",
+    "attempt_started_utc": "2026-11-11T04:19:58.544947+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 76.54785483703017,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/amp_bf16_checkpoint/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

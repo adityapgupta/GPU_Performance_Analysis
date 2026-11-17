@@ -1,0 +1,153 @@
+{
+  "status": "ok",
+  "kind": "clean",
+  "config": {
+    "name": "axpy_fused_16777216_graph",
+    "batch_size": 8,
+    "sequence_length": 512,
+    "precision": "fp32",
+    "attention": "eager",
+    "checkpoint": false,
+    "fused_optimizer": false,
+    "foreach_optimizer": false,
+    "tf32": false,
+    "grad_clip_norm": 0.0,
+    "workers": 0,
+    "persistent_workers": false,
+    "pin_memory": false,
+    "non_blocking": false,
+    "overlap_stream": false,
+    "item_reads": 0,
+    "monitor_sync_tensors": false,
+    "sync_multi": false,
+    "payload_bytes": 0,
+    "tags": false,
+    "workload": "axpy",
+    "size": 16777216,
+    "fused_elementwise": true,
+    "tensor_dtype": "fp32",
+    "cuda_graph": true,
+    "transfer_direction": "h2d",
+    "sweep_group": ""
+  },
+  "primary_reference": "baseline",
+  "additional_comparison_controls": [
+    "axpy_fused_16777216"
+  ],
+  "environment": {
+    "gpu": {
+      "uuid": "GPU-758dd033-ee3b-e264-1e07-772b29c9b7f4",
+      "name": "NVIDIA H200 NVL",
+      "total_memory_bytes": 150109880320,
+      "compute_capability": [
+        9,
+        0
+      ],
+      "logical_cuda_device": 0,
+      "CUDA_VISIBLE_DEVICES": "0"
+    },
+    "nvidia_smi_environment": {
+      "fields": [
+        "driver_version",
+        "pci.bus_id",
+        "pstate",
+        "clocks.sm",
+        "clocks.mem",
+        "power.limit"
+      ],
+      "raw_csv": "580.178.04, 00000000:01:00.0, P0, 1785, 3201, 600.00",
+      "exit_code": 0,
+      "stderr": ""
+    },
+    "python": "3.12.3 (main, Aug 31 2026, 10:18:26) [GCC 13.3.0]",
+    "torch": "2.14.1+cu126",
+    "transformers": "4.57.6",
+    "datasets": "3.6.0",
+    "cuda_runtime": "12.6",
+    "cudnn": 91002,
+    "cpu_threads": 48,
+    "TF32": false,
+    "fp32_settings": {
+      "api": "fp32_precision",
+      "global": "ieee",
+      "cuda_matmul": "ieee",
+      "cudnn": "ieee"
+    }
+  },
+  "benchmark_definition": {
+    "description": "y=b+1.5*a (AXPY)",
+    "output_dtype": "torch.float32",
+    "flops_per_iteration": 33554432,
+    "algorithm_bytes_per_iteration": 201326592,
+    "live_gpu_input_output_bytes": 201326592,
+    "work_units_per_iteration": 16777216,
+    "work_unit": "elements",
+    "bytes_definition": "Algorithmic input/output/intermediate traffic; not measured DRAM bytes",
+    "user_allocates_intermediates_inside_operation": false,
+    "library_workspaces_in_buffer_count": false
+  },
+  "measurements": [
+    {
+      "repeat": 0,
+      "iterations": 3368,
+      "wall_seconds": 0.16957771638408303,
+      "host_perf_counter_start": 2306698.724569895,
+      "host_perf_counter_end": 2306698.894147611,
+      "wall_ms_per_iteration": 0.05034967826130731,
+      "cuda_event_span_ms_per_iteration": 0.05034265042483948,
+      "cpu_enqueue_ms_per_iteration": 0.03504540233136179,
+      "flops_per_iteration": 33554432,
+      "flops_per_second": 666427932783.5524,
+      "algorithm_bytes_per_iteration": 201326592,
+      "algorithm_GB_per_second": 3998.5675967013144,
+      "work_units_per_iteration": 16777216,
+      "work_unit": "elements",
+      "work_units_per_second": 333213966391.7762,
+      "peak_allocated_bytes": 201326592,
+      "peak_reserved_bytes": 201326592,
+      "cuda_graph": true
+    },
+    {
+      "repeat": 1,
+      "iterations": 3368,
+      "wall_seconds": 0.169920165091753,
+      "host_perf_counter_start": 2306698.898628937,
+      "host_perf_counter_end": 2306699.068549102,
+      "wall_ms_per_iteration": 0.05045135543104305,
+      "cuda_event_span_ms_per_iteration": 0.05044383957380354,
+      "cpu_enqueue_ms_per_iteration": 0.03517511997022389,
+      "flops_per_iteration": 33554432,
+      "flops_per_second": 665084846845.4375,
+      "algorithm_bytes_per_iteration": 201326592,
+      "algorithm_GB_per_second": 3990.509081072625,
+      "work_units_per_iteration": 16777216,
+      "work_unit": "elements",
+      "work_units_per_second": 332542423422.71875,
+      "peak_allocated_bytes": 201326592,
+      "peak_reserved_bytes": 201326592,
+      "cuda_graph": true
+    },
+    {
+      "repeat": 2,
+      "iterations": 3368,
+      "wall_seconds": 0.1700269551947713,
+      "host_perf_counter_start": 2306699.073361407,
+      "host_perf_counter_end": 2306699.243388362,
+      "wall_ms_per_iteration": 0.05048306270628601,
+      "cuda_event_span_ms_per_iteration": 0.050476359641467024,
+      "cpu_enqueue_ms_per_iteration": 0.03518795842335796,
+      "flops_per_iteration": 33554432,
+      "flops_per_second": 664667122025.1044,
+      "algorithm_bytes_per_iteration": 201326592,
+      "algorithm_GB_per_second": 3988.002732150626,
+      "work_units_per_iteration": 16777216,
+      "work_unit": "elements",
+      "work_units_per_second": 332333561012.5522,
+      "peak_allocated_bytes": 201326592,
+      "peak_reserved_bytes": 201326592,
+      "cuda_graph": true
+    }
+  ],
+  "output_real_first_4096_checksum": -11.385919036343694,
+  "iteration_target_is_minimum_not_epoch_count": true
+}

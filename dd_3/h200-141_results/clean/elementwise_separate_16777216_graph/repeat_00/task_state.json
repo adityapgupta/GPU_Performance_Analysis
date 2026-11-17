@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "75686c826995d08a0757dd500d1d5a631d198540f66bad1940ba2a2c3d37c331",
+  "outcome": "ok",
+  "row": {
+    "configuration": "elementwise_separate_16777216_graph",
+    "attempt_started_utc": "2026-11-11T17:41:09.722185+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 2.499344924930483,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/elementwise_separate_16777216_graph/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "resident_tensors",
+    "measurement_scope": "non_dl_iterations"
+  }
+}

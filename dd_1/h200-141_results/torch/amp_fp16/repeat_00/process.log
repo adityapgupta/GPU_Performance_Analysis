@@ -1,0 +1,5 @@
+USDT:2026-11-11 13:56:09 2481985:2481985 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-11 13:56:17 2481985:2481985 SyncActivityProfilerHandler.cpp:46] profiler_stop
+USDT:2026-11-11 13:56:48 2481985:2481985 SyncActivityProfilerHandler.cpp:39] profiler_start
+USDT:2026-11-11 13:56:49 2481985:2481985 SyncActivityProfilerHandler.cpp:46] profiler_stop
+amp_fp16: epoch 1, 26.703 s

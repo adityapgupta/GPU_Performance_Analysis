@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "1e8a28ecc31a4c42ed5393a00f2b7ed157a22b7fbca091e6d8ab1e256f4e5421",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_flash_pinned_blocking",
+    "attempt_started_utc": "2026-11-11T11:53:49.427263+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 51.97507568914443,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_flash_pinned_blocking/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

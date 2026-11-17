@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "c99a705353a0591397a9f66722952261210b8c204032e6763f02e11cfabc6881",
+  "outcome": "ok",
+  "row": {
+    "configuration": "capacity_fp32_eager_ckpt1_batch_4",
+    "attempt_started_utc": "2026-11-11T05:16:32.767040+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 150.26248053321615,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/capacity_fp32_eager_ckpt1_batch_4/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

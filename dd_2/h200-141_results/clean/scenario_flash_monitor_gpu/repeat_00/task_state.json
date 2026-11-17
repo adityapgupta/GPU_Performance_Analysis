@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "47d5a05157930d8c38d681a48eb01b7264bebe13342ace7b4e99e3000d4473d3",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_flash_monitor_gpu",
+    "attempt_started_utc": "2026-11-11T11:58:02.026353+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 50.80213431781158,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_flash_monitor_gpu/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

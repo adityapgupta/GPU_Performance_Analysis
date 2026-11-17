@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "6dd23b3adc15170ce5febbe9825a17ed9c02aab93215ac42417ff9539124213f",
+  "outcome": "ok",
+  "row": {
+    "configuration": "dl_fp32_batch_32_sequence_512",
+    "attempt_started_utc": "2026-11-11T08:14:23.128478+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 99.0234875800088,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_4/h200-141_results/clean/dl_fp32_batch_32_sequence_512/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

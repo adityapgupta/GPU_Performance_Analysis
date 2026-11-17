@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "62f7a5db9ef2a11b38d89462fa38743dd19ad6f7662b5369f0a2e311438c47f6",
+  "outcome": "ok",
+  "row": {
+    "configuration": "pinned_nonblocking",
+    "attempt_started_utc": "2026-11-11T10:54:35.476234+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 104.84539487585425,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/pinned_nonblocking/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

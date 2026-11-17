@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "48f5f1b6069ee835a1e3fb042667a79f39bce5c86bba40a212e0030f3c275a90",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_fp32_small_monitor_gpu",
+    "attempt_started_utc": "2026-11-11T11:24:16.536067+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 193.92386046331376,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_fp32_small_monitor_gpu/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

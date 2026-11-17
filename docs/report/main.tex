@@ -1,0 +1,1066 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=21mm,headheight=13pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,booktabs,amsmath,amssymb,graphicx,caption,xcolor,enumitem,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\graphicspath{{assets/}}
+\newcommand{\OptionalProfilerFigure}[3]{%
+  \IfFileExists{assets/#1}{%
+    \begin{center}\begin{minipage}{\linewidth}\centering
+    \includegraphics[width=.98\linewidth,height=4.5cm,keepaspectratio]{#1}
+    \captionof{figure}{#2}\label{#3}
+    \end{minipage}\end{center}%
+  }{}%
+}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.9}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.65}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{3pt plus 0.5pt minus 0.5pt}
+% Compact float spacing lets text fill gaps around tables and plots.
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\floatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{8pt plus 2pt minus 2pt}
+\setlength{\emergencystretch}{3em}
+\makeatletter
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-1.6ex plus -.3ex minus -.2ex}{.5ex plus .1ex}{\normalfont\large\bfseries}}
+\makeatother
+\raggedbottom
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\setlist{nosep,leftmargin=1.5em}
+\captionsetup{font=small,labelfont=bf,skip=5pt,hypcap=false}
+\pagestyle{fancy}\fancyhf{}\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\newcommand{\id}[1]{\texttt{\small #1}}
+\title{\vspace{-1.2cm}Performance, Memory, and Quality Trade-offs\\in GPT-2 Fine-tuning\\[4pt]\large Project 7: GPU Performance Analysis}
+\author{Aditya Gupta, Atharva Kumbhar, Jayant Anand,\\Saurav Pal, Qiu Tianqi (Team 4)}
+
+\begin{document}\maketitle\thispagestyle{fancy}
+\begin{abstract}
+We investigate how arithmetic, memory storage and execution scheduling affect GPT-2 fine-tuning on WikiText-2. Three-epoch experiments compare batch size, context length and data-loader workers; FP16/BF16 automatic mixed precision, TF32, fused optimizers and activation checkpointing; and Flash attention. We also introduce host synchronization, compare serialized and overlapped transfers, and use GEMM, vector-expression, reduction, FFT and ray-tracing microbenchmarks to isolate precision, fusion and CUDA Graph effects. PyTorch Profiler and Nsight Systems connect the end-to-end measurements to operator structure, kernel launches and copy/compute concurrency. On H200 at batch 8/context 512, FP16 AMP reduces mean epoch time from 28.88 to 13.56 s; Flash attention and fused AdamW together reach 9.24 s, a 3.13-fold speedup with broadly comparable final perplexity. FP32 checkpointing reduces peak allocated memory by 61.8\% (10.34 to 3.95 GiB), while increasing epoch time by 26.8\%. Larger batches amortize overhead, whereas extra loader workers often slow this pretokenized workload. Separate-stream overlap is visible but adds no material benefit for the 32 KiB token input. The results show that optimizations must target the limiting resource: lower precision and fusion improve speed, checkpointing serves capacity, and asynchronous scheduling helps only when enough transfer work can be hidden. Batch/context changes also alter the optimization problem; single-seed runs and host differences limit generalization.
+The project repository is available at \url{https://github.com/adityapgupta/cs5239-26-team04}.
+\end{abstract}
+\section{Introduction}
+This project studies how GPU optimisations affect the speed, memory use, and final model quality of GPT-2 fine-tuning on WikiText-2. Fine-tuning involves more than matrix multiplication: attention creates intermediate tensors, activations occupy memory, optimizers launch many small operations, and the CPU supplies data and schedules GPU work. Improving one part of this pipeline may expose another bottleneck. We compare these changes to identify where training time and memory can be saved, and use profiles to explain the observed trade-offs.
+
+We use a shared PyTorch training engine and compare three-epoch runs with the same input-token budget. The baseline uses FP32 arithmetic and eager attention. Experiments vary batch size, context length, input delivery, arithmetic precision, optimizer execution, and activation storage. We report epoch time, token throughput, peak allocated memory, and final validation and test quality. Keeping the token budget fixed makes runtime comparisons useful, but changing batch size or context length also changes the training process, so speed and quality must be considered together.
+
+The project consists of a baseline suite and three deep dives. The baseline compares four GPU systems and measures the effect of individual settings. Deep dive 1 examines mixed precision, Flash attention, optimizer fusion, and activation checkpointing, including their combined effects and memory requirements. Deep dive 2 examines CPU--GPU synchronization and data transfers, testing whether asynchronous copies and separate streams improve training. Deep dive 3 studies batch and context length, then uses matrix multiplication, vector operations, reductions, Fourier transforms, and ray tracing to isolate the effects of precision, kernel fusion, and CUDA Graph replay.
+
+H200 is the main focus because all four suites have complete results on this GPU. Baseline measurements also cover A100-40, A100-80, and H100 systems, with additional H100 comparisons in deep dive 1. Unprofiled runs, called clean runs, provide the performance measurements. Separate PyTorch Profiler and Nsight Systems captures show operator structure, kernel launches, and transfer overlap. Completed run summaries and native profiles support the analysis, and an accompanying ledger retains the available configurations and measurements.
+
+The central question is whether each change addresses a bottleneck in this workload. For example, checkpointing can allow a larger batch to fit in memory while slowing each step; overlapping transfers may save little time when the inputs are small.
+
+\section{Experiments}
+
+The experiments connect complete fine-tuning runs with smaller tests of individual GPU operations. We begin with a strict reference configuration, change one setting at a time where possible, and then test selected combinations to see whether their benefits carry over. Training runs measure the practical effects on runtime, memory, and model quality; microbenchmarks isolate mechanisms that are difficult to separate within a full epoch. Profiler captures provide supporting evidence about launches, recomputation, and transfer overlap. The protocol below keeps data preparation and evaluation consistent across the training runs.
+
+\subsection{Types of optimisation}
+We group the optimisations by the resources they target. The basic, intermediate, and advanced categories describe the scope of the changes, rather than a guaranteed order of benefit. For example, optimizer overhead becomes more noticeable after mixed precision reduces forward and backward time.
+
+\textbf{Basic: workload shape and input delivery.}
+Batch size determines how much work is submitted per training step. Larger batches can spread launch and optimizer overhead over more tokens, but require more activation memory. Context length controls the amount of history available to each token and the size of attention operations. At a fixed token budget, both settings also affect the number of optimizer updates, so these sweeps report final quality alongside runtime and memory. Loader-worker and persistence settings test whether preparing and delivering batches keeps the GPU waiting. Because this dataset is tokenized before training, extra workers primarily handle existing tensors and may add more overhead than they remove.
+
+\textbf{Intermediate: arithmetic, memory and scheduling.}
+FP16/BF16 automatic mixed precision (AMP) and TF32 test whether faster arithmetic reduces training time while retaining comparable final quality. Foreach and fused AdamW reduce the overhead of updating many parameter tensors. Activation checkpointing addresses a different constraint: it saves memory by recomputing activations during backward, accepting additional work in exchange for capacity. We test these choices separately and in selected combinations because accelerating forward and backward computation can make optimizer and host overhead more visible.
+
+Scheduling experiments examine scalar reads on the CPU, pinned host memory, nonblocking copies, and separate CUDA streams. Their controls distinguish the cost of computing diagnostic values from the cost of reading them on the host, and asynchronous submission from actual transfer overlap. Standalone tensor benchmarks additionally compare separate and fused expressions and ordinary execution with CUDA Graph replay. Fusion reduces kernel launches and temporary storage; replay reduces repeated host submission work. These mechanisms are evaluated separately because they need not provide the same benefit.
+
+\textbf{Advanced: Flash attention.}
+The Flash SDPA backend changes how dense causal attention is executed. It processes attention in tiles instead of storing the full score and probability matrices, reducing intermediate storage and memory traffic. Matched eager-AMP controls hold precision fixed so that the attention change can be distinguished from mixed precision and optimizer fusion. Further tests examine whether the saved memory supports larger batches or contexts, and how Flash interacts with activation checkpointing. The detailed analysis in deep dive 1 explains the memory scaling and checks the mechanism against profiler evidence.
+
+Across these categories, speedup is calculated against the relevant matched control. Combined configurations are measured directly rather than assigned the product of isolated speedups. Batch and context sweeps are interpreted as changes to both the workload and training schedule; implementation comparisons keep those settings fixed wherever possible.
+
+\subsection{Training setup}
+
+The shared engine in \path{baseline/run.py} fine-tunes \texttt{openai-community/gpt2}~\cite{radford2019gpt2} on \texttt{Salesforce/wikitext}~\cite{merity2017wikitext}, configuration \texttt{wikitext-2-raw-v1}. It discards empty lines, tokenizes without truncation or added special tokens, appends EOS after each retained line, and concatenates the tokens. The archive records 2,415,651 training tokens; each run uses the same 1,048,576-token prefix, partitioned into non-overlapping blocks. Blocks are shuffled using an epoch-specific generator. The next-token cross-entropy omits the first token of each block as a prediction target. There is no gradient accumulation or learning-rate schedule in the training loop.
+
+The strict reference uses batch 8, context 512, FP32 master parameters and eager causal attention, with AMP and TF32 disabled. AdamW~\cite{loshchilov2019adamw} uses learning rate $5\times10^{-5}$, weight decay 0.01, and explicit \texttt{foreach=False, fused=False}; other AdamW hyperparameters use library defaults. Checkpointing, clipping, custom scalar reads, pinned memory, overlap streams, and compilation are off; loader workers are zero. Seed 1234 and pretrained revision \texttt{607a30d783dfa663caf39e06633721c8d4cfcd7e} are fixed. Three warmup forward/backward passes make no optimizer updates; the RNG is reset afterward. Each clean configuration then trains for three epochs and receives final validation/test evaluation.
+
+\subsection{Timing and evaluation}
+
+Clean epoch timing starts before loader iteration and ends after CUDA synchronization and loader shutdown. It excludes preprocessing, model construction, warmup, and final evaluation. For three epoch durations $t_e$ and input counts $N_e$, the reported quantities are
+\[\bar t=\frac{1}{3}\sum_{e=1}^3t_e,\qquad
+q=\frac{\sum_eN_e}{\sum_et_e},\qquad
+S=\frac{\bar t_{\rm matched\ control}}{\bar t_{\rm candidate}}.\]
+Reported memory is the maximum number of bytes allocated by PyTorch across epochs, converted with $1\,\mathrm{GiB}=2^{30}$ bytes; it is not device-wide memory usage. There are 256 updates per reference epoch, versus 2,048 at batch 1 and 32 at batch 64. Thus equal tokens do not imply equal update counts. Context changes also change the number of targets and available attention history.
+
+Each final model is reconstructed in eager IEEE FP32 and evaluated with batch 8 and context 512, even when training used AMP, Flash, or TF32. Validation uses 249,344 input tokens and 248,857 targets; test uses 285,696 inputs and 285,138 targets. Tails of 406 and 482 tokens, respectively, are discarded. Reported perplexity is $\exp(\text{mean cross-entropy})$; next-token accuracy is token-level top-1 accuracy. These are final-checkpoint measurements, not best-checkpoint selection or a standard sliding-window perplexity benchmark.
+
+Deep dive 2 transfer and deep dive 3 tensor benchmarks preallocate inputs and, where possible, outputs. Three or more warmup iterations precede calibration. Clean runs select 3--10,000 iterations targeting at least 0.2 seconds, then collect three measurement windows; the cap means the target is not guaranteed. Tables report the arithmetic mean wall latency per operation across those windows. Enqueue time and CUDA-event spans are separate fields. CUDA Graph cases~\cite{pytorchcuda} capture a fixed operation, verify replay output against ordinary execution, and exclude capture from the timing. A 50 ms capture-eligibility limit is configured. These are repeated static-input measurements, not full training jobs.
+
+\subsection{Coverage and hardware}
+
+The 382 available training/profile epoch summaries agree with their logged rounded times and epoch CSVs. All 342 successful clean training runs record three full epochs and final evaluation. Saved metadata takes precedence over older short-probe README descriptions; interrupted jobs without summaries receive no numerical result.
+
+The coverage table lists completed runs and diagnostic profiles. The suite descriptions below give the configurations tested.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Available summaries by suite and hardware. Clean columns include microbenchmarks.}
+
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+
+Suite & A100-40 clean & A100-80 clean & H100 clean & H200 clean & Profiles \\ \midrule
+
+baseline & 13 OK + 1 OOM & 14 OK & 14 OK & 14 OK & 24 \\
+
+Deep dive 1 & missing & missing & 90 OK & 90 OK & 10 \\
+
+Deep dive 2 & missing & missing & 4 OK & 64 OK & 4 \\
+
+Deep dive 3 & not supplied & not supplied & not supplied & 169 OK & 9 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Profiles are separate PyTorch/Nsight jobs. H100 deep dive 1 has two completed profiles; the other eight deep dive 1 profiles are H200. Missing means unavailable evidence, not a failed numerical result.\end{minipage}
+
+
+\end{table}
+
+\texttt{dd\_1}: 90 clean cases per H100/H200 device: ten core controls for precision, attention and checkpointing, thirty eager/Flash execution-policy variants, and fifty capacity points (five batches across ten precision, attention and checkpointing groups).
+
+\texttt{dd\_2}: 64 clean H200 cases: twelve primary synchronization/input policies, thirty-six scenarios across FP32 eager, FP16 eager and FP16 Flash, and sixteen transfer benchmarks. Ordinary input is 32 KiB; optional synthetic stress payloads were not selected.
+
+\texttt{dd\_3}: 169 clean H200 cases: a strict reference, 54 training cases crossing nine shapes with three arithmetic/attention modes and two optimizer modes, and 114 tensor benchmarks. The latter comprise 57 ordinary operations and their matched graph versions: GEMMs, vector expressions, reductions, FFTs and ray tracing.
+
+\texttt{baseline}: 14 cases per device covering the strict reference, batch/context sweeps, loader workers and persistence, fused/foreach AdamW, TF32, clipping and annotations. A100-40 batch 32 has a saved OOM outcome; all other baseline clean cases complete.
+
+Recorded GPUs are A100-PCIE-40GB, A100 80GB PCIe, H100 NVL, and H200 NVL; labels in tables follow directory names, not exact usable capacities. The recorded software versions are PyTorch 2.14.1+cu126, Transformers 4.57.6, datasets 3.6.0, CUDA runtime 12.6, cuDNN 91002, and Python 3.12.3. CPU-thread settings are 48 except A100-80 (32); recorded power limits are 250/300/400/600 W. H200 suites span different device UUIDs.
+
+\section{Baseline results}
+The baseline suite compares hardware and changes one training setting at a time. These results provide a reference for the more detailed experiments that follow.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Baseline suite: mean epoch seconds for every clean configuration.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+
+Configuration & A100-40 & A100-80 & H100 & H200 \\ \midrule
+
+baseline & 75.46 & 69.12 & 33.45 & 28.86 \\
+
+batch\_16 & 73.49 & 67.11 & 31.38 & 27.00 \\
+
+batch\_32 & OOM & 64.70 & 30.42 & 25.62 \\
+
+sequence\_128 & 80.57 & 75.42 & 43.36 & 37.55 \\
+
+sequence\_256 & 74.42 & 68.13 & 33.50 & 30.90 \\
+
+sequence\_1024 & 84.98 & 77.58 & 36.70 & 30.84 \\
+
+workers\_2 & 78.91 & 71.79 & 83.29 & 33.82 \\
+
+workers\_4 & 80.26 & 71.62 & 68.49 & 33.71 \\
+
+persistent\_workers\_2 & 76.51 & 71.70 & 46.11 & 29.13 \\
+
+fused\_adamw & 74.13 & 67.77 & 32.58 & 27.81 \\
+
+foreach\_adamw & 75.44 & 68.80 & 33.28 & 28.30 \\
+
+tf32\_matmul & 31.08 & 27.22 & 16.16 & 14.24 \\
+
+gradient\_clip\_1 & 76.37 & 69.89 & 33.83 & 29.31 \\
+
+baseline\_tags & 75.69 & 69.12 & 33.45 & 28.85 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Source: \path{baseline/<gpu>_results/clean/<configuration>/repeat_00/summary.json}. Same input tokens and epochs; each cell is one training run, not an independent three-run mean.\end{minipage}
+
+
+\end{table}
+
+The strict reference takes 75.46/69.12/33.45/28.86 seconds across A100-40/A100-80/H100/H200. H200 is 2.61 times faster than A100-40 and 1.16 times faster than H100. These are system comparisons: CPU resources, power limits, and host scheduling differ, so the ratios do not isolate GPU architecture. H200 sustains 36.3 thousand tokens/s at 97.2\% sampled utilization, yet its 12-step Nsight window contains 26,372 kernels. Utilization alone does not establish efficiency.
+
+H200 batches 16/32 reduce time by 6.4\%/11.2\% but raise memory from 10.34 to 19.20/36.93 GiB. A100-40 batch 32 fails requesting 3.06 GiB with 2.89 GiB free. Contexts 128/1024 take 37.55/30.84 seconds and 3.23/24.26 GiB. Their test PPL is 24.772/22.747; the deep-dive sweeps explain the associated workload and quality trade-offs.
+
+Fused/foreach AdamW take 27.81/28.30 seconds versus 28.86, with test PPL unchanged at 23.007. TF32 is the largest isolated baseline change: 14.24 seconds (2.03-fold faster), PPL 22.940. It changes arithmetic despite FP32 storage. Clipping at norm 1 adds work (29.31 seconds) and changes the optimization trajectory (PPL 23.089); its purpose is stabilization. The baseline/fused Nsight captures contain 26,372/12,420 kernels, 1,290.43/1,257.92 ms kernel time, 25,208/11,256 launches, and 987.61/125.39 ms launch API time over 12 steps. Fewer launches do not imply proportional epoch acceleration.
+
+Workers serve prebuilt tensors, not online tokenization. Two/four workers increase H200 time to 33.82/33.71 seconds; persistence reaches 29.13, still slower than zero workers. H100 takes 83.29 seconds with two workers, indicating host sensitivity. Annotations leave H200 epoch time near 28.85 seconds. Tiny differences from single runs are not robust gains.
+
+\OptionalProfilerFigure{eager_attention.png}{Eager attention separates score multiplication, mask/scale, softmax and value multiplication. GPU execution must be read on GPU lanes.}{fig:trace-eager_attention}
+
+\section{Deep dive 1: precision and memory}
+\subsection{Mixed precision}
+
+The deep dive 1 core controls separate arithmetic speed, activation storage, and optimizer launches. The table reports precision and recomputation cases; the following Flash experiment supplies the remaining three core configurations.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Precision, optimizer, and recomputation controls from deep dive 1. Memory and quality results are for H200.}
+
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+
+Configuration & H100 s & H200 s & GiB & Val. PPL & Test PPL \\ \midrule
+
+FP32 reference & 33.39 & 28.88 & 10.34 & 23.476 & 23.007 \\
+
+AMP FP16 & 15.04 & 13.56 & 8.63 & 23.358 & 22.920 \\
+
+AMP BF16 & 14.54 & 13.55 & 8.63 & 23.350 & 22.924 \\
+
+FP32 + checkpoint & 42.42 & 36.63 & 3.95 & 23.476 & 23.007 \\
+
+FP32 + fused AdamW & 32.51 & 27.81 & 10.34 & 23.477 & 23.007 \\
+
+FP16 + checkpoint & 18.85 & 17.18 & 3.79 & 23.358 & 22.920 \\
+
+BF16 + checkpoint & 18.32 & 17.19 & 3.79 & 23.350 & 22.924 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize All configurations retain eager attention, batch 8, and context 512. The Flash attention experiment gives the remaining three core deep dive 1 configurations with their prerequisite controls.\end{minipage}
+
+
+\end{table}
+
+Mixed-precision training combines lower-precision arithmetic with FP32 parameter storage~\cite{micikevicius2018mixed}. Here AMP~\cite{pytorchamp} autocasts eligible operations while retaining FP32 master parameters. FP16 uses gradient scaling; BF16 does not. The two H200 eager AMP runs take 13.56 and 13.55 seconds versus 28.88 seconds for FP32, with allocated memory reduced by 16.5\% to 8.63 GiB. The memory saving is limited because parameters, optimizer state, and some operations remain FP32. H100 similarly improves from 33.39 seconds to 15.04/14.54 seconds. H200 test PPL changes from 23.007 to 22.920/22.924, but the small difference does not establish a statistically reliable quality improvement.
+
+BF16 eager AMP takes 13.55 seconds on H200, almost identical to FP16's 13.56 seconds. With checkpointing, they take 17.19 and 17.18 seconds and both use 3.79 GiB. H100 shows a modest BF16 advantage in this sample. BF16 has a different exponent/precision trade-off and does not use the FP16 scaler in this runner, so selecting between them should consider numerical behavior as well as runtime. Both formats completed these runs successfully, though one seed is insufficient to assess their numerical robustness.
+
+\subsection{Activation checkpointing}
+Activation checkpointing trades saved intermediate storage for recomputation~\cite{chen2016memory}. The runner enables non-reentrant gradient checkpointing~\cite{pytorchcheckpoint}, recomputing activations during backward instead of retaining all intermediates. FP32 memory falls by 61.8\% to 3.95 GiB, at a 26.8\% time increase. Eager FP16 checkpointing reduces memory from 8.63 to 3.79 GiB and increases time from 13.56 to 17.18 seconds. The reported eager checkpointed and non-checkpointed test perplexities agree to the shown precision. Checkpointing saves memory here, but slows training when the batch already fits.
+
+Figure~\ref{fig:trace-checkpoint_comparison} illustrates the recomputation mechanism.
+\begin{figure}[htbp]
+\centering
+\par\smallskip{\small\bfseries (a) AMP without checkpointing}\par\vspace{2pt}
+\includegraphics[width=\linewidth,trim=0 41.25bp 0 52.5bp,clip]{checkpoint_off.png}
+\par\smallskip{\small\bfseries (b) AMP with checkpointing}\par\vspace{2pt}
+\includegraphics[width=\linewidth,trim=0 13.125bp 0 46.875bp,clip]{checkpoint_on.png}
+\caption{Checkpointing mechanism in the supplied earlier A100 Nsight captures. Ordinary backward is shown in (a); in (b), the autograd worker explicitly enters \texttt{GPT2Block (bwd-recompute)}, \texttt{GPT2Attention (bwd-recompute)} and \texttt{attention.eager\_core} during backward. The main thread can wait while the autograd thread dispatches work. These are different zoomed subwindows (steps 8 and 7), so widths are not a matched timing comparison. The H200 clean-run results above quantify the memory/time trade-off.}
+\label{fig:trace-checkpoint_comparison}
+\end{figure}
+
+\subsection{Optimizer fusion}
+The strict reference disables fused AdamW. Enabling it alone reduces H200 time from 28.88 to 27.81 seconds, with effectively unchanged memory and test PPL. This isolates optimizer fusion from precision changes.
+
+GPT-2 has many parameter tensors to update each step. Foreach AdamW groups tensor-list operations; fused AdamW combines update operations more tightly~\cite{pytorchadamw}. Both aim to reduce execution overhead without deliberately changing the optimizer's mathematical objective. Their relative benefit can grow after AMP accelerates the forward/backward pass, or at small batches where updates occur more often per input token.
+
+\subsection{Flash attention}
+
+Flash targets attention's intermediate storage and device-memory traffic. It preserves dense causal attention, the learned projection weights, and the intended training objective. Precision, optimizer fusion, and layer checkpointing are separate choices that can complement it.
+
+For batch $B$, heads $H$, context $L$, and head width $d_h$, the output is
+\[ O=\operatorname{softmax}\!\left(QK^{\top}/\sqrt{d_h}+M_{\rm causal}\right)V. \]
+\begin{center}\small
+\begin{tabular}{p{0.44\linewidth}p{0.44\linewidth}}\toprule
+\textbf{Eager attention} & \textbf{Flash attention}\\\midrule
+Materialize query--key scores and softmax probabilities; separate operations read and write them in GPU high-bandwidth memory (HBM). & Process tiles of $Q,K,V$ in on-chip memory; combine score computation, online softmax, and output accumulation.\\
+Full attention intermediates grow as $BHL^2$. & Avoid storing those full score/probability intermediates; retain compact row statistics for backward.\\\bottomrule
+\end{tabular}\end{center}
+The FlashAttention family~\cite{dao2022flash,dao2023flash2} uses tiling to reduce intermediate traffic. Online softmax maintains a running row maximum, normalization sum, and weighted output across tiles; rescaling earlier contributions preserves normalization over all allowed keys. Backward recomputes attention probabilities from compact saved statistics instead of reading a stored $L\times L$ matrix. This can add arithmetic while saving memory traffic. It is distinct from checkpointing whole Transformer layers.
+
+For sequence length $N$ (denoted $L$ above), eager attention stores $N\times N$ score and probability matrices, giving an $O(N^2)$ attention-memory footprint when batch size, head count, and head width are fixed. Flash attention processes these matrices in tiles instead of storing them in full. It retains the input and output tensors and compact per-row statistics, and recomputes probabilities during backward. This reduces the attention-memory footprint from $O(N^2)$ to $O(N)$. These mechanisms follow Dao et al.~\cite{dao2022flash}.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Matched Flash controls and combinations from deep dive 1.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+
+Configuration & H100 s & H200 s & H200 GiB & Test PPL \\ \midrule
+
+Strict FP32 reference & 33.39 & 28.88 & 10.34 & 23.007 \\
+
+Eager AMP FP16 & 15.04 & 13.56 & 8.63 & 22.920 \\
+
+Flash AMP FP16 & 11.46 & 10.25 & 6.67 & 22.838 \\
+
+Flash FP16 + fused & 10.11 & 9.24 & 6.67 & 22.833 \\
+
+Eager FP16 + checkpoint & 18.85 & 17.18 & 3.79 & 22.920 \\
+
+Flash FP16 + checkpoint & 14.66 & 12.38 & 3.79 & 22.835 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Batch 8, context 512, identical token budget. Flash uses FP16 AMP; eager AMP isolates the attention change.\end{minipage}
+
+
+\end{table}
+
+The scripts force PyTorch's Flash SDPA backend~\cite{pytorchsdpa}, without an external \texttt{flash-attn} installation. The adapter validates complete, unpadded blocks before using \texttt{is\_causal=True}; causal-prefix and Flash-versus-math checks precede timing. Exact attention means no sparse or approximate objective, not bitwise equality: fused evaluation changes floating-point operation order, as documented by PyTorch SDPA~\cite{pytorchsdpa}.
+
+Less intermediate traffic should lower peak allocated memory and attention time; faster epochs should raise tokens/s at the same token budget. H200 eager FP16 to Flash gives 13.56 to 10.25 seconds (24.4\% lower), 77.3 to 102.3 thousand tokens/s (32.3\% higher), and 8.63 to 6.67 GiB (22.7\% lower). Fused AdamW further reaches 9.24 seconds; checkpointing trades time for 3.79 GiB. Matched test PPL is 22.920 versus 22.838. With only one seed, this small difference is insufficient evidence of a quality improvement.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.97\linewidth]{flash_controls.pdf}\caption{Matched H200 deep dive 1 controls at batch 8/context 512; lower is better in both panels. Eager FP16 versus Flash FP16 isolates attention. The final bar adds fused AdamW; the FP32 comparison additionally changes precision.}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\par\smallskip{\small\bfseries (a) Eager attention: separate operations}\par\vspace{2pt}
+\includegraphics[width=\linewidth]{eager_attention_user.png}
+\par\smallskip{\small\bfseries (b) Flash attention: SDPA dispatch}\par\vspace{2pt}
+\includegraphics[width=\linewidth]{flash_attention_user.png}
+\caption{Supplied PyTorch profiler views of eager and Flash attention. The eager view separates $QK^{\top}$, scale/mask/softmax/dropout, and multiplication by $V$; its bottom lane shows correlated GPU work. The Flash CPU stack identifies \texttt{scaled\_dot\_product\_attention} and \texttt{\_scaled\_dot\_product\_flash\_attention}. CPU operator nesting and launch arrows identify dispatch, not GPU duration. These independently zoomed illustrative screenshots are not a quantitative H200 timing pair; the matched clean results and Nsight measurements establish the speedup.}
+\label{fig:trace-flash_comparison}
+\end{figure}
+
+\subsection{Combining optimisations}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{All 30 optimization-matrix configurations on both devices: mean epoch seconds.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+
+Suffix of opt\_<mode>\_* & H100 eager & H100 Flash & H200 eager & H200 Flash \\ \midrule
+
+base & 15.13 & 11.49 & 13.53 & 10.25 \\
+
+fused & 13.66 & 10.13 & 12.59 & 9.23 \\
+
+foreach & 14.37 & 10.71 & 13.09 & 9.86 \\
+
+batch\_16 & 13.57 & 9.90 & 11.87 & 8.85 \\
+
+sequence\_128 & 42.25 & 37.39 & 29.60 & 21.74 \\
+
+sequence\_256 & 21.21 & 18.97 & 15.83 & 13.65 \\
+
+sequence\_1024 & 16.70 & 10.22 & 14.62 & 8.99 \\
+
+workers\_2 & 110.93 & 129.32 & 21.34 & 16.62 \\
+
+workers\_4 & 81.07 & 103.79 & 19.68 & 16.43 \\
+
+persistent\_2 & 32.30 & 36.15 & 14.53 & 12.69 \\
+
+pinned\_blocking & 15.10 & 11.46 & 13.75 & 10.26 \\
+
+pageable\_nonblocking & 15.06 & 11.46 & 13.48 & 10.17 \\
+
+pinned\_nonblocking & 15.07 & 11.51 & 13.55 & 10.21 \\
+
+checkpoint & 18.91 & 14.26 & 17.39 & 12.40 \\
+
+combined & 38.10 & 10.74 & 13.84 & 10.60 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Every cell uses AMP FP16. \texttt{combined} means batch 16, fused AdamW, and two persistent workers. Other variants change only the named setting from that mode's base.\end{minipage}
+
+
+\end{table}
+
+Reducing compute time changes the relative cost of optimizer launches and host work. Fused AdamW provides a 1.07-fold speedup over H200 eager AMP (13.53/12.59), versus 1.11-fold under Flash (10.25/9.23). Foreach is a smaller improvement in both modes. Batch 16 improves eager/Flash times to 11.87/8.85 seconds. The memory costs are 15.57/11.63 GiB and test PPL is 22.639/22.679, compared with 8.63/6.67 GiB and 22.920/22.837 at batch 8. Batch changes cannot be assigned solely to implementation efficiency because they halve updates per epoch.
+
+At context 1024, eager AMP takes 14.62 seconds while Flash takes 8.99 seconds. Flash is especially useful here because it avoids storing the full attention-score representation. The corresponding H200 memory values are 19.51 versus 11.64 GiB; test PPL is 22.620 versus 22.656. At context 128, times rise to 29.60/21.74 seconds despite smaller tensors; short-context quality is also worse (24.852/24.737). The measurements favor longer context under Flash for this token budget, but do not identify a universally optimal context for other datasets or tasks.
+
+Under H200 eager AMP, two/four workers cost 21.34/19.68 seconds, and under Flash they cost 16.62/16.43 seconds. Persistence reduces those penalties to 14.53/12.69 seconds. These values remain slower than the zero-worker controls. Pinning or nonblocking copy policies change time only slightly: 13.48--13.75 seconds for eager and 10.17--10.26 seconds for Flash. Inputs are only 32 KiB at the reference shape, so the data path has little traffic to hide. Such small policy differences should be treated as provisional without randomized repeats.
+
+The batch-16/fused/persistent-worker combination reaches 13.84 seconds for eager AMP and 10.60 seconds for Flash. It is slower than each mode's batch-16-only case, and slower than the base Flash case. Here, worker overhead outweighs the gains from fusion and batching. H100 reinforces the sensitivity of the worker cases to the host. These combined runs show why multiplying the isolated speedups would overestimate the benefit.
+
+The matched Flash comparison changes only the attention backend, retaining batch 8, context 512, FP16 AMP, learning rate $5\times10^{-5}$, weight decay 0.01, optimizer, seed, token budget, and causal/dropout semantics. Model dimensions and parameter count remain unchanged. The learning rate is held fixed in this comparison. In a separate tuning experiment, the memory saving can fund a larger batch or context, or reduce the need for checkpointing. A larger batch or context changes the update count or available history, so its effect on quality must be measured separately.
+
+\subsection{Batch capacity}
+
+All 100 capacity points complete across H100/H200. The full per-batch runtime, memory and quality matrices remain in \texttt{all\_results.csv}; the plot summarizes the main trade-off. Batch 64 fits in every tested configuration; larger batches were not tested, so the maximum capacity remains unknown. The A100-40 baseline batch-32 OOM cannot establish the capacity of its AMP or Flash configurations, whose detailed deep dive 1 artifacts are missing.
+
+Most groups become faster as batch increases because there are fewer optimizer steps and larger operations. H200 eager FP32 improves from 33.07 seconds at batch 4 to 24.85 seconds at batch 64, whereas FP16 Flash improves from 13.74 to 7.43 seconds. BF16 Flash at batch 64 takes 7.26 seconds, the lowest mean epoch time in the saved deep dive 1 matrix. Its test perplexity is 22.965; the fastest run need not minimize perplexity. Memory and quality are reported separately below.
+
+At batch 64, FP32 eager uses 72.38 GiB, FP16 eager uses 57.13 GiB, and FP16 Flash uses 41.41 GiB. Checkpointing reduces those to 21.25, 18.37, and 18.33 GiB respectively. The same rounded H100 memory values are observed at this endpoint. The large activation savings explain why checkpointing remains valuable even when it is slower at a fixed batch. This experiment does not include a memory-matched larger checkpointed batch beyond 64, so it cannot establish the best throughput obtainable under a fixed memory ceiling.
+
+At context 512 the number of optimizer updates per epoch falls from 512 at batch 4 to 32 at batch 64, with learning rate and epoch count held fixed. Several groups obtain their lowest observed PPL at batch 16 or 32, while batch 64 is faster but somewhat worse. This is a joint systems/optimization result, not evidence that precision alone changes quality. Checkpointed eager pairs generally preserve reported quality, consistent with recomputation rather than an intentional change to the objective.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.97\linewidth]{capacity.pdf}\caption{H200 deep dive 1 capacity trade-off at context 512. Solid circles: ordinary training; dashed squares: checkpointing. The same colors and styles apply to both panels. Checkpointing lowers memory but usually reduces throughput at the same batch. Larger batches change update count; no point beyond batch 64 was tested.}
+\end{figure}
+
+% Checkpoint comparison is placed beside the activation-checkpointing discussion.
+
+\subsection{Kernel profiles}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{deep dive 1 H200 Nsight evidence within the 12-step training window.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+
+Case & GPU kernels & Kernel ms & Launch calls & Launch API ms \\ \midrule
+
+baseline & 26,372 & 1,290.91 & 25,208 & 1,007.13 \\
+
+amp\_fp16 & 27,382 & 549.96 & 24,754 & 115.23 \\
+
+flash\_fp16 & 23,758 & 404.55 & 21,994 & 105.71 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Derived from Nsight Systems~\cite{nsight} \texttt{capture.sqlite}: GPU events wholly inside \texttt{train\_epoch\_1}, and launch API calls beginning and ending inside it. These are diagnostic captures, not the three-epoch clean timings.\end{minipage}
+
+
+\end{table}
+
+FP32 to eager FP16 reduces summed kernel time from 1,290.91 to 549.96 ms even though kernel count rises from 26,372 to 27,382. Casts and gradient scaling can add work while faster arithmetic dominates. Eager FP16 to Flash then reduces kernel count to 23,758 (13.2\% fewer), summed kernel time to 404.55 ms (26.4\% lower), launch calls from 24,754 to 21,994 (11.1\% fewer), and launch API time from 115.23 to 105.71 ms (8.3\% lower). The latter comparison holds precision fixed.
+
+Summed kernel time adds each GPU kernel's end-minus-start duration over the selected range, including projections, attention, MLPs, loss, and optimizer work. It is not attention-only time, nor the elapsed epoch duration: concurrent kernels can overlap, while host waits and gaps affect wall time. CPU launch API time is separate and may include waiting or back-pressure. These overlapping durations cannot be added to obtain training time.
+
+Deep dive 1 supplies H200 PyTorch profiles for baseline, FP16/BF16 AMP, FP32 checkpointing, and FP16 checkpointing; Nsight profiles cover baseline, FP16 AMP, and Flash FP16. Across the inspected H200 PyTorch operator CSVs, device-time fields are zero; the baseline PyTorch trace contains CPU events but no GPU kernel events. GPU timing is therefore unavailable in these PyTorch traces. We use them to inspect CPU operator structure and rely on Nsight for GPU durations. H100 has only two completed PyTorch profiles, so no matched H100 Nsight conclusion is inferred.
+
+PyTorch Profiler~\cite{pytorchprofiler} records eight active steps after two wait/two warmup steps; Nsight captures twelve. Comparisons require equal windows or per-step normalization, with setup, preprocessing, and causality checks excluded. Flash leaves token-transfer bytes and loader work unchanged. Utilization, occupancy, and achieved bandwidth need not rise with throughput; the captures establish timing/launch changes, not a measured HBM-byte reduction. Clean tokens/s, allocated memory, and final quality remain the practical criteria.
+
+\section{Deep dive 2: synchronization and transfers}
+\subsection{Training overhead}
+
+Deep dive 2 comprises 12 primary cases, 36 matched scenarios, and 16 transfer microbenchmarks. The \texttt{loss\_item} case calls \texttt{loss.detach().item()} before backward; four reads repeat the same scalar, not independent computations. Batch-8 times of 28.87/28.88 seconds nearly match the 28.84-second reference; H100 also shows no reliable penalty. Once a scalar is ready, repeated reads may add little. This does not establish that synchronization is generally free.
+
+H200 batch 1 takes 55.22 seconds and 2.61 GiB; adding a scalar read increases time to 61.44 seconds (1.11-fold slower). Batch 2 takes 41.14 seconds. At equal input tokens, smaller batches require more updates. Test PPL is 24.739/23.887 at batch 1/2 versus 23.007 at batch 8. Fixed learning rate and changed update count confound quality, so this is not a quality-equivalent implementation comparison.
+
+Pageable nonblocking and pinned nonblocking reduce the H200 mean to about 28.17/28.16 seconds, versus 28.83 for pinned blocking. The dedicated copy stream takes 28.17 seconds, adding no material benefit beyond its pinned-nonblocking prerequisite. The feeder queues one batch ahead after submitting current compute, records readiness events, keeps pinned sources alive, and makes the compute stream wait for the copy. These mechanisms establish correctness; useful overlap must still be confirmed in the trace. Workers plus overlap take 33.34 seconds, so worker overhead remains visible.
+
+The four transfer policies disentangle pinning from asynchronous submission, and the overlap-stream comparison holds both prerequisites fixed. Comparing overlap only with the strict reference would incorrectly credit all policy effects to a second stream. Ordinary inputs contain $8\times512\times8=32,768$ bytes of int64 IDs; the optional large synthetic payload is absent. The experiment consequently measures a very light input pipeline. It cannot predict overlap benefits for image batches, large activations, or explicit host-offload training.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{All 36 scenario configurations on H200: mean epoch seconds.}
+
+\begin{tabular}{@{}lrrr@{}}\toprule
+
+Suffix of scenario\_<mode>\_* & FP32 eager & FP16 eager AMP & FP16 Flash \\ \midrule
+
+base & 28.82 & 13.54 & 10.28 \\
+
+pinned\_blocking & 28.82 & 13.53 & 10.29 \\
+
+pageable\_nonblocking & 28.17 & 13.53 & 10.24 \\
+
+pinned\_nonblocking & 28.16 & 13.49 & 10.24 \\
+
+overlap & 28.17 & 13.50 & 10.26 \\
+
+loss\_item & 28.88 & 13.60 & 10.35 \\
+
+monitor\_gpu & 29.06 & 13.77 & 10.61 \\
+
+multi\_sync & 29.22 & 13.95 & 10.73 \\
+
+small\_batch & 55.51 & 58.95 & 50.32 \\
+
+small\_item & 61.41 & 57.16 & 53.02 \\
+
+small\_monitor\_gpu & 57.77 & 64.32 & 54.15 \\
+
+small\_multi & 64.80 & 66.30 & 56.53 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Base uses batch 8. All \texttt{small\_*} cases use batch 1. \texttt{multi\_sync} and \texttt{small\_multi} must be compared against their matching GPU-monitoring controls.\end{minipage}
+
+
+\end{table}
+
+Both monitoring and multi-sync cases compute gradient norms and retain a logits sample on the GPU. Only the multi-sync version additionally reads loss, norm, and logits onto the CPU. Thus comparison with \texttt{monitor\_gpu} isolates host observation more cleanly than comparison with base, which would mix in the extra GPU computation. At batch 8, multi-sync increases time from 29.06 to 29.22 seconds in FP32, 13.77 to 13.95 seconds in eager AMP, and 10.61 to 10.73 seconds in Flash. These are small observed increases (approximately 0.6--1.3\%).
+
+At batch 1, matched monitoring-to-multi-sync times are 57.77 to 64.80 seconds (FP32), 64.32 to 66.30 seconds (AMP), and 54.15 to 56.53 seconds (Flash). The corresponding slowdowns are 12.2\%, 3.1\%, and 4.4\%. Reducing tensor compute does not guarantee proportional end-to-end speedup: host work, optimizer launches, monitoring, and the much larger number of steps remain.
+
+The eager-AMP batch-1 case with one loss read is faster in this sample (57.16 seconds) than its no-read control (58.95 seconds). Scheduling or run-to-run variability may explain this result, but a single measurement cannot distinguish between them. FP32 and Flash small-item cases instead show slower runtime than their controls.
+
+Base and input-policy scenarios have nearly the same final quality within each arithmetic mode: about 23.007 test PPL for FP32, 22.920 for eager AMP, and 22.837 for Flash. Batch-1 cases are approximately 24.739, 24.783, and 24.783--24.797. Reference memory is 10.34/8.63/6.67 GiB; at batch 1 it is 2.61/2.60/2.35 GiB. Scalar reads change synchronization rather than training data or the intended objective. The Flash results show small differences between runs.
+
+For this workload, avoiding unnecessary host observations is most consequential when many small training steps expose submission overhead. It is not the dominant optimization at batch 8: the precision and attention changes are much larger. The scenario matrix also shows that an asynchronous input policy is not equivalent to effective copy/compute overlap, and that reduced precision can offer little benefit at very small batches.
+
+\begin{figure}[htbp]
+\centering
+\par\smallskip{\small\bfseries (a) Serialized transfer in the baseline capture}\par\vspace{2pt}
+\includegraphics[width=\linewidth]{transfer_serialized.png}
+\par\smallskip{\small\bfseries (b) Transfer overlapped with compute}\par\vspace{2pt}
+\includegraphics[width=\linewidth]{transfer_overlapped.png}
+\caption{H200 Nsight transfer comparison from the supplied trace archive. In (a), the green HtoD transfer follows the visible compute kernels. In (b), green copies on stream 14 intersect blue optimizer kernels on stream 7, demonstrating concurrency. The views illustrate the mechanism rather than isolate all input-policy changes. The matched pinned-nonblocking comparison in the text determines the incremental epoch benefit; overlap alone does not imply a material speedup.}
+\label{fig:trace-transfer_overlap}
+\end{figure}
+
+\subsection{Transfer benchmarks}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{All sixteen transfer cases on H200.}
+
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+
+Direction & Payload & Host / submission & Mean $\mu$s & Window range $\mu$s & GB/s \\ \midrule
+
+H2D & 32 KiB & pageable blocking & 8.844 & 8.831--8.869 & 3.70 \\
+
+H2D & 32 KiB & pageable nonblocking & 3.608 & 3.591--3.625 & 9.08 \\
+
+H2D & 32 KiB & pinned blocking & 8.694 & 8.686--8.706 & 3.77 \\
+
+H2D & 32 KiB & pinned nonblocking & 3.317 & 3.289--3.339 & 9.88 \\
+
+H2D & 256 MiB & pageable blocking & 6,782.264 & 6,762.686--6,805.810 & 39.58 \\
+
+H2D & 256 MiB & pageable nonblocking & 6,998.532 & 6,989.536--7,006.595 & 38.36 \\
+
+H2D & 256 MiB & pinned blocking & 4,781.530 & 4,779.584--4,782.648 & 56.14 \\
+
+H2D & 256 MiB & pinned nonblocking & 4,747.228 & 4,745.464--4,748.650 & 56.55 \\
+
+D2H & 32 KiB & pageable blocking & 10.126 & 10.111--10.137 & 3.24 \\
+
+D2H & 32 KiB & pageable nonblocking & 9.991 & 9.983--10.001 & 3.28 \\
+
+D2H & 32 KiB & pinned blocking & 8.188 & 8.155--8.238 & 4.00 \\
+
+D2H & 32 KiB & pinned nonblocking & 3.174 & 3.169--3.179 & 10.32 \\
+
+D2H & 256 MiB & pageable blocking & 7,433.350 & 7,428.544--7,441.104 & 36.11 \\
+
+D2H & 256 MiB & pageable nonblocking & 7,337.866 & 7,333.912--7,342.939 & 36.58 \\
+
+D2H & 256 MiB & pinned blocking & 4,755.924 & 4,755.528--4,756.562 & 56.44 \\
+
+D2H & 256 MiB & pinned nonblocking & 4,749.108 & 4,748.612--4,750.044 & 56.52 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Bandwidth is decimal payload bytes divided by wall time, not read-plus-write memory traffic. Ranges describe the three calibrated windows within a single process; they are not confidence intervals.\end{minipage}
+
+
+\end{table}
+
+Each case preallocates uint8 host and GPU endpoints and performs a deterministic sentinel check outside the timed loop. Pinning changes the host buffer; \texttt{non\_blocking} changes submission. Synchronization at the end of each measurement window ensures the reported throughput includes completion of all copies. Allocation, setup, and validation are excluded. Repeated copies reuse the same buffers, so these measurements are more controlled than a pipeline allocating or pinning new data per batch.
+
+For 32 KiB H2D, pageable blocking takes 8.844 microseconds, while pinned nonblocking takes 3.317 microseconds (2.67 times faster). D2H improves from 10.126 to 3.174 microseconds (3.19 times). At this scale the nominal payload is so small that host API and synchronization behavior strongly affect latency. An apparent multi-fold microbenchmark gain need not meaningfully change an epoch lasting tens of seconds.
+
+For 256 MiB H2D, pageable blocking takes 6.782 ms versus 4.747 ms for pinned nonblocking, about a 1.43-fold speedup. D2H improves from 7.433 to 4.749 ms, about 1.57-fold. Pinned large-copy bandwidth is approximately 56.1--56.5 GB/s in either direction. Blocking and nonblocking pinned timings are nearly equal at this payload; their submission differences are small relative to copy duration. Pageable H2D nonblocking is slightly slower than pageable blocking in this sample, another reason to avoid assuming that the flag always improves throughput.
+
+Ordinary inputs are 32 KiB; no \texttt{stress\_*} training result exists. The stream trace overlaps 18.081 of 48.801 microseconds of H2D work with about 1.29 seconds of kernels, explaining its negligible clean incremental benefit. Isolated large-copy gains do not establish a training speedup.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{deep dive 2 H200 Nsight evidence in the 12-step training window.}
+
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+
+Policy & Kernels & Kernel ms & Launches & API ms & H2D $\mu$s & Overlap $\mu$s \\ \midrule
+
+baseline & 26,372 & 1,290.20 & 25,208 & 1,067.05 & 40.480 & 0.000 \\
+
+overlap\_stream & 26,372 & 1,289.88 & 25,208 & 1,065.73 & 48.801 & 18.081 \\
+
+pinned\_nonblocking & 26,372 & 1,290.27 & 25,208 & 981.61 & 44.800 & 0.000 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Each capture has 24 H2D copies. Baseline and pinned nonblocking use copy stream 7; overlap uses 7 and 14. Overlap is the intersection of unioned H2D/kernel intervals. Kernel and launch durations are sums, not additive wall-time components.\end{minipage}
+
+
+\end{table}
+
+\section{Deep dive 3: training and tensor benchmarks}
+\subsection{Batch size}
+
+The deep dive 3 training sweep varies batch and context under FP32, eager FP16 AMP, and FP16 Flash, with and without fused AdamW. Larger batches amortize launches and optimizer work over more tokens, but increase activation memory and reduce updates per fixed-token epoch. Runtime, memory, and final quality must therefore be interpreted together.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{All batch-axis deep dive 3 training cases: mean epoch seconds.}
+
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+
+Batch & FP32 & FP32 fused & AMP & AMP fused & Flash & Flash fused \\ \midrule
+
+1 & 55.42 & 49.62 & 56.39 & 40.05 & 49.91 & 36.54 \\
+
+2 & 41.00 & 36.74 & 28.63 & 21.07 & 24.58 & 17.25 \\
+
+4 & 33.12 & 31.05 & 17.19 & 15.06 & 13.79 & 11.68 \\
+
+8 & 28.81 & 27.78 & 13.51 & 12.49 & 10.26 & 9.20 \\
+
+16 & 27.00 & 26.47 & 11.89 & 11.37 & 8.79 & 8.26 \\
+
+32 & 25.60 & 25.34 & 10.91 & 10.65 & 7.91 & 7.64 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Context 512 throughout; AMP and Flash use FP16. The separate deep dive 3 strict reference is 28.82 seconds. Here ``fused'' modifies only AdamW.\end{minipage}
+
+
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Matched unfused batch cases: peak GiB and final test PPL.}
+
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+
+Batch & FP32 GiB & AMP GiB & Flash GiB & FP32 PPL & AMP PPL & Flash PPL \\ \midrule
+
+1 & 2.61 & 2.60 & 2.35 & 24.739 & 24.783 & 24.796 \\
+
+2 & 3.70 & 3.47 & 2.98 & 23.887 & 23.874 & 23.918 \\
+
+4 & 5.91 & 5.18 & 4.20 & 23.231 & 23.080 & 23.124 \\
+
+8 & 10.34 & 8.63 & 6.67 & 23.007 & 22.920 & 22.834 \\
+
+16 & 19.20 & 15.57 & 11.63 & 22.790 & 22.639 & 22.677 \\
+
+32 & 36.93 & 29.42 & 21.55 & 22.859 & 22.662 & 22.664 \\
+
+\bottomrule\end{tabular}
+
+
+\end{table}
+
+At batch 1, fused AdamW reduces H200 eager-AMP time from 56.39 to 40.05 seconds (1.41 times faster), and Flash from 49.91 to 36.54 seconds (1.37 times). At batch 32, the same changes yield only 10.91 to 10.65 seconds and 7.91 to 7.64 seconds. Optimizer work occurs once per step, so more steps per fixed token budget amplify submission overhead; at larger batches, more time is spent in larger tensor operations. The FP32 batch-1 improvement is smaller (55.42 to 49.62 seconds), consistent with a larger remaining arithmetic cost.
+
+Among deep dive 3's training cases, FP16 Flash with batch 32 and fused AdamW is fastest at 7.64 seconds per epoch, or approximately 137 thousand input tokens/s. It is 3.77 times faster than the strict deep dive 3 baseline at 28.82 seconds. Peak allocated memory is 21.55 GiB and test PPL is 22.663. This speedup combines changes to precision, attention, the optimizer, and the number of updates. The batch-8 Flash/fused case provides the cleaner implementation comparison.
+
+At batch 1 with unfused AdamW, eager AMP (56.39 seconds) is slightly slower than FP32 (55.42 seconds), even though AMP is much faster at batch 8 and above. Lower-precision arithmetic can add casts and scaling operations while small matrix operations fail to amortize the surrounding host and launch work. The scaling data support this explanation, although hardware counters were not collected to confirm the bottleneck.
+
+Perplexity improves from batch 1 toward batches 16/32 in this fixed-learning-rate schedule. Fusion usually leaves PPL close to its unfused counterpart, but the differences are not universally zero (for example AMP batch 1 is 24.729 fused versus 24.783 unfused). The experiment does not measure time to a common validation target, so throughput and final-quality rankings must remain separate.
+
+\subsection{Context length}
+
+The context sweep holds batch at 8. Shorter blocks reduce individual attention operations and memory but increase steps per equal-token epoch; longer blocks provide more history and increase attention work per step.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{All context-axis cases at batch 8: mean epoch seconds.}
+
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+
+Context & FP32 & FP32 fused & AMP & AMP fused & Flash & Flash fused \\ \midrule
+
+128 & 37.51 & 33.29 & 29.66 & 19.57 & 20.90 & 17.18 \\
+
+256 & 30.91 & 28.87 & 16.17 & 13.55 & 13.64 & 11.50 \\
+
+512 & 28.81 & 27.78 & 13.51 & 12.49 & 10.26 & 9.20 \\
+
+1024 & 30.84 & 30.32 & 14.62 & 14.08 & 8.98 & 8.46 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Context 512 repeats the batch-axis control; it is not an additional run. Together the two axes contain nine shapes, not a full batch-by-context Cartesian product.\end{minipage}
+
+
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Unfused context cases: allocated memory and final test perplexity.}
+
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+
+Context & FP32 GiB & AMP GiB & Flash GiB & FP32 PPL & AMP PPL & Flash PPL \\ \midrule
+
+128 & 3.23 & 3.10 & 2.98 & 24.772 & 24.852 & 24.737 \\
+
+256 & 5.28 & 4.70 & 4.20 & 23.571 & 23.605 & 23.539 \\
+
+512 & 10.34 & 8.63 & 6.67 & 23.007 & 22.920 & 22.834 \\
+
+1024 & 24.26 & 19.51 & 11.64 & 22.747 & 22.620 & 22.658 \\
+
+\bottomrule\end{tabular}
+
+
+\end{table}
+
+Moving from context 512 to 1024 increases eager FP32 time from 28.81 to 30.84 seconds and AMP from 13.51 to 14.62 seconds. Flash instead improves from 10.26 to 8.98 seconds: fewer steps offset the increased context work. Fused Flash at 1024 reaches 8.46 seconds with test PPL 22.658. At context 128, all modes are slower per equal-token epoch and have worse perplexity. Consequently, comparing milliseconds per step alone would give a misleading picture of training efficiency.
+
+Input-token budget is fixed, but predicted-token counts are $N(1-1/S)$ for context $S$, block boundaries change, and each token sees a different history. Longer contexts also reduce the number of optimizer updates at fixed batch. The quality improvements are plausible outcomes of these joint changes; the archive does not isolate their individual contributions. Inference always uses context 512, so this is not simply a longer evaluation-window advantage.
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.97\linewidth]{scaling.pdf}\caption{H200 deep dive 3 scaling with unfused AdamW. Top: batch throughput and quality; bottom: context time and memory. Colors denote the same modes throughout. Each point is one three-epoch run; lines guide the eye. Batch/context changes also alter update count, so these are not quality-controlled implementation comparisons.}
+\end{figure}
+
+The following standalone benchmarks isolate arithmetic precision, kernel fusion, and CUDA Graph replay. They help explain the training results, but their speedups do not directly predict end-to-end training performance.
+
+\subsection{Matrix multiplication}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{All 42 GEMM cases on H200: mean wall microseconds.}
+
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+
+N & FP32 & FP32 graph & FP16 & FP16 graph & BF16 & BF16 graph \\ \midrule
+
+128 & 6.243 & 5.471 & 5.748 & 3.181 & 5.696 & 3.181 \\
+
+256 & 8.743 & 8.095 & 5.769 & 3.741 & 5.733 & 3.740 \\
+
+512 & 16.026 & 15.430 & 5.760 & 4.466 & 5.747 & 4.494 \\
+
+1024 & 62.203 & 62.057 & 6.877 & 6.786 & 6.847 & 6.747 \\
+
+2048 & 378.508 & 378.665 & 28.797 & 28.553 & 27.554 & 27.356 \\
+
+4096 & 2,963.858 & 2,959.917 & 228.669 & 227.892 & 218.115 & 215.785 \\
+
+8192 & 23,758.216 & 23,749.868 & 1,834.457 & 1,827.469 & 1,735.287 & 1,739.156 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Run IDs: \texttt{matmul\_<dtype>\_<N>[\_graph]}. All compute $C=A B$ with preallocated output. TF32 is disabled; FP16/BF16 here specify tensor dtype, rather than the training AMP policy.\end{minipage}
+
+
+\end{table}
+
+\begin{figure}[!htbp]
+\centering\includegraphics[width=0.97\linewidth]{gemm_scaling.pdf}\caption{H200 deep dive 3 GEMM scaling. Left: ordinary throughput, computed as $2N^3$ divided by wall latency, not measured hardware utilization. Right: ordinary latency divided by graph-replay latency; values above one indicate a benefit. Colors identify dtype in both panels; the dotted line denotes no speedup.}
+\end{figure}
+
+At $N=8192$, ordinary FP32 takes 23.758 ms, FP16 1.834 ms, and BF16 1.735 ms. The corresponding speedups over FP32 are 12.95 and 13.69 times, with estimated rates of 46.3, 599.4, and 633.7 TFLOP/s. At $N=128$, all ordinary variants are around 5.7--6.2 microseconds, so the low-precision benefit is small. The size dependence is consistent with fixed submission costs dominating small operations and arithmetic throughput dominating larger ones.
+
+At $N=128$, low-precision graph replay takes about 3.18 microseconds versus 5.70--5.75 microseconds ordinarily, approximately 1.8 times faster. At $N=8192$, replay is essentially unchanged: BF16 is even slightly slower in this sample (1.739 versus 1.735 ms). Capturing the operation removes repeated host dispatch work but does not reduce its mathematical multiply count. Small gains or regressions near 1\% cannot be considered robust without independent randomized repeats.
+
+The runner validates a $4\times4$ output corner against an independent FP64 subproblem, with dtype-specific tolerances, before timing. Replay output is checked against ordinary execution. This checks a useful subset of arithmetic and replay correctness; it does not validate every output element against FP64. The static matrix experiment has no optimizer, attention, input pipeline, or language-model quality metric, so its 13-fold precision ratio is not an expected training speedup.
+
+The training improvements are smaller because only part of the epoch is comparable to dense GEMM. Attention, loss, normalization, optimizer updates, casts, scaling, Python submission, and memory traffic remain. The microbenchmark isolates a mechanism that helps explain AMP, while the clean GPT-2 cases quantify its actual system-level effect.
+
+\subsection{Vector operations}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{FMA: $y=c+a b$; all ordinary and graph variants, mean microseconds.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+
+Elements & Separate & Fused & Separate graph & Fused graph \\ \midrule
+
+1,024 & 6.568 & 3.687 & 3.110 & 2.494 \\
+
+65,536 & 6.542 & 3.702 & 3.424 & 2.505 \\
+
+1,048,576 & 6.880 & 4.012 & 6.192 & 3.937 \\
+
+16,777,216 & 102.490 & 66.129 & 100.227 & 65.533 \\
+
+134,217,728 & 761.469 & 498.362 & 759.993 & 498.081 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize IDs: \texttt{elementwise\_\{separate,fused\}\_<N>[\_graph]}. FP32 inputs and preallocated intermediates/outputs. The separate version uses two PyTorch arithmetic operations.\end{minipage}
+
+
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{AXPY: $y=b+1.5a$; all ordinary and graph variants, mean microseconds.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+
+Elements & Separate & Fused & Separate graph & Fused graph \\ \midrule
+
+1,024 & 6.920 & 3.769 & 3.003 & 2.525 \\
+
+65,536 & 6.849 & 3.702 & 3.366 & 2.481 \\
+
+1,048,576 & 6.879 & 3.729 & 5.820 & 3.353 \\
+
+16,777,216 & 88.194 & 51.205 & 86.255 & 50.428 \\
+
+134,217,728 & 646.439 & 380.710 & 644.785 & 380.449 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize IDs: \texttt{axpy\_\{separate,fused\}\_<N>[\_graph]}. FP32 inputs and preallocated intermediates/outputs. The separate version uses two PyTorch arithmetic operations.\end{minipage}
+
+
+\end{table}
+
+Separate FMA materializes $a b$ and then adds $c$; fused FMA uses \texttt{addcmul}. Separate AXPY multiplies $a$ by 1.5 into a temporary before adding $b$; fused AXPY uses the scaled-add API. Fusion reduces two launches to one and removes a temporary read/write. The algorithmic traffic model is $24N$ versus $16N$ bytes for FMA and $20N$ versus $12N$ bytes for AXPY. Both count $2N$ arithmetic FLOPs. These modeled bytes are not measured DRAM traffic and can be affected by cache reuse.
+
+At $N=1024$, ordinary FMA improves from 6.568 to 3.687 microseconds (1.78 times), and AXPY from 6.920 to 3.769 microseconds (1.84 times). At $N=2^{27}$, FMA improves from 761.47 to 498.36 microseconds (1.53 times), close to its 1.5-fold traffic reduction; AXPY improves from 646.44 to 380.71 microseconds (1.70 times), close to its $5/3$ traffic ratio. This pattern supports both launch and memory-traffic explanations, with different weights across sizes.
+
+At $N=1024$, graph replay reduces separate AXPY from 6.920 to 3.003 microseconds, while fused replay reaches 2.525 microseconds. Graph replay still executes the two-kernel expression in the separate case; it does not itself fuse arithmetic. At $N=2^{27}$, graph changes are tiny for both separate and fused forms. Once execution is dominated by moving large vectors, reducing host dispatch has little remaining effect.
+
+The largest ordinary fused AXPY and FMA cases report algorithmic rates of 4,230.6 and 4,309.1 GB/s. These rates use modeled traffic divided by latency. They are estimates rather than measured HBM bandwidth, so direct comparisons with hardware peaks may be misleading. The first 4,096 values are checked against the mathematical expression with numerical tolerances. All 40 vector configurations have successful summaries, including each size, expression, fusion policy, and graph pair. In matched Nsight captures at $2^{20}$ elements, 12 ordinary separate AXPY operations produce 24 GPU kernels; fused AXPY produces 12, and graph replay of separate AXPY still produces 24. This directly distinguishes fusion from replay.
+
+\OptionalProfilerFigure{fusion_comparison.png}{Separate AXPY, fused AXPY and CUDA Graph replay: two kernels, one kernel and two replayed kernels, respectively.}{fig:trace-fusion_comparison}
+
+\subsection{Reductions}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Reduction, FFT, and ray-tracing microbenchmarks: all 32 cases on H200.}
+
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+
+Family & Size & Ordinary $\mu$s & Graph $\mu$s & Speedup & Ordinary GiB \\ \midrule
+
+reduction & 1,024 & 3.908 & 2.659 & 1.47 & 0.000 \\
+
+reduction & 65,536 & 9.002 & 8.795 & 1.02 & 0.000 \\
+
+reduction & 1,048,576 & 7.484 & 6.968 & 1.07 & 0.004 \\
+
+reduction & 16,777,216 & 24.560 & 24.121 & 1.02 & 0.063 \\
+
+reduction & 134,217,728 & 135.319 & 134.766 & 1.00 & 0.500 \\
+
+fft & 1,024 & 8.093 & 4.093 & 1.98 & 0.000 \\
+
+fft & 65,536 & 10.112 & 9.129 & 1.11 & 0.002 \\
+
+fft & 1,048,576 & 23.292 & 22.825 & 1.02 & 0.031 \\
+
+fft & 16,777,216 & 364.947 & 363.933 & 1.00 & 0.500 \\
+
+raytrace & 32 & 226.245 & 97.283 & 2.33 & 0.032 \\
+
+raytrace & 64 & 229.452 & 102.810 & 2.23 & 0.034 \\
+
+raytrace & 128 & 224.227 & 117.799 & 1.90 & 0.041 \\
+
+raytrace & 256 & 223.804 & 173.003 & 1.29 & 0.070 \\
+
+raytrace & 512 & 491.071 & 438.100 & 1.12 & 0.189 \\
+
+raytrace & 1,024 & 1,639.051 & 1,571.902 & 1.04 & 0.657 \\
+
+raytrace & 2,048 & 6,211.103 & 6,127.946 & 1.01 & 2.535 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Reduction/FFT size is element count; ray-tracing size is image width/height, giving size-squared rays. Graph speedup uses the matched ordinary case. Memory is peak allocated bytes, not just input/output size.\end{minipage}
+
+
+\end{table}
+
+The operation is a preallocated-output FP32 sum, with $N-1$ mathematical additions and $(N+1)4$ modeled bytes. At 1,024 elements, graph replay reduces 3.908 to 2.659 microseconds; at $2^{27}$, it only reduces 135.319 to 134.766 microseconds. The 65,536-element point is slower than the million-element point, illustrating that library dispatch and reduction strategy need not scale smoothly over sparse sample sizes. The available profiles do not explain which kernel-selection decisions caused this irregularity.
+
+\subsection{Fast Fourier transforms}
+The operation is a complex64 one-dimensional FFT with preallocated output. Its nominal work is $5N\log_2 N$ FLOPs and $16N$ input/output bytes, excluding internal workspace and multi-pass traffic. At 1,024 elements, graph replay roughly halves time (8.093 to 4.093 microseconds). At $2^{24}$, ordinary and graph times are 364.947 and 363.933 microseconds. An inverse transform checks the first 4,096 restored values. The reported 5.52 TFLOP/s at the largest ordinary FFT is an algorithmic estimate, not a GEMM-comparable instruction count.
+
+\subsection{Ray tracing}
+The workload is a PyTorch FP32 tensor implementation of a static 16-sphere scene, with primary intersections, nearest-hit selection, Lambert shading, and hard shadows. It is not a hardware ray-tracing-core benchmark. Unlike most microbenchmarks, it allocates intermediates inside the operation. At resolutions 32--256, ordinary time stays near 224--229 microseconds despite rapidly increasing ray count, consistent with many small operations and host overhead. Graph replay reduces the resolution-32 case to 97.28 microseconds (2.33 times faster). At resolution 2,048, time grows to 6.211 ms and replay only reduces it to 6.128 ms (1.014 times).
+
+Ray-tracing FLOPs use the rough formula $R(28K+40)$ and bytes use $35RK\cdot4$, with $R$ rays and $K=16$ spheres. These estimates do not measure executed instructions or memory transactions. Output is checked to be finite and in range; graph output is checked against the ordinary result. CUDA Graphs were tested only on these static tensor operations; GPT-2 training was not captured.
+
+\section{Runtime and quality}
+\subsection{Process overhead}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Baseline timing layers and sampled GPU activity.}
+
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+
+System & Prep. s & Worker s & Process s & Tags process s & GPU \% \\ \midrule
+
+a100-40 & 10.85 & 262.85 & 267.88 & 268.24 & 97.7 \\
+
+a100-80 & 9.69 & 243.12 & 246.86 & 246.62 & 98.4 \\
+
+h100-96 & 9.12 & 300.07 & 334.25 & 369.01 & 95.9 \\
+
+h200-141 & 6.85 & 105.69 & 108.43 & 107.68 & 97.2 \\
+
+\bottomrule\end{tabular}
+
+\par\smallskip\begin{minipage}{0.98\linewidth}\footnotesize Preparation is fresh per worker. Process includes interpreter/worker overhead; worker includes training, setup, and evaluation. GPU utilization is the mean device-wide nvidia-smi sample within epoch host-clock windows; it is not SM occupancy.\end{minipage}
+
+
+\end{table}
+
+The H200 baseline spends 86.57 seconds in its three training epochs, but its measured worker duration is 105.69 seconds. Preprocessing alone takes 6.85 seconds, including fresh dataset loading, tokenization, and tensorization; final validation and test evaluation add about 5.21 seconds. These components become more important as training is accelerated. Parent-level asset download is warmed separately, while each worker still performs fresh preprocessing and verifies token hashes.
+
+H100's baseline training mean is only 33.45 seconds, but its worker duration is 300.07 seconds. The deep dive 1 H100 reference worker is 395.05 seconds despite a similar 33.39-second training mean. Recorded model-load times (2.92 and 5.67 seconds) do not explain the large residuals. Some setup/evaluator reconstruction and host work lie outside the individually reported subphase timers; the archive does not establish the cause of the remaining delay. These gaps caution against pooling suites' process times into a GPU-only ranking, or attributing the residual specifically to model loading.
+
+Tags change total process time by +0.36 seconds on A100-40, -0.24 on A100-80, +34.76 on H100, and -0.75 on H200. H100's nearly unchanged epoch timing and large unaccounted process delays prevent attributing its entire process increase to annotations. With one run per mode, these results establish neither a general zero-overhead claim nor a reliable 10\% annotation penalty.
+
+\subsection{Final quality}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4.5pt}\renewcommand{\arraystretch}{1.15}
+
+\caption{Selected H200 final quality and token accuracy.}
+
+\begin{tabular}{@{}lrrrr@{}}\toprule
+
+Suite / configuration & Val. loss & Test loss & Test PPL & Test accuracy \% \\ \midrule
+
+baseline / reference & 3.1560 & 3.1358 & 23.007 & 42.239 \\
+
+baseline / TF32 & 3.1528 & 3.1329 & 22.940 & 42.236 \\
+
+baseline / context 128 & 3.2257 & 3.2097 & 24.772 & 41.515 \\
+
+dd\_1 / Flash + fused & 3.1490 & 3.1282 & 22.833 & 42.295 \\
+
+dd\_2 / batch 1 & 3.2263 & 3.2084 & 24.739 & 41.622 \\
+
+dd\_3 / Flash B32 fused & 3.1428 & 3.1207 & 22.663 & 42.183 \\
+
+\bottomrule\end{tabular}
+
+
+\end{table}
+
+For the H200 strict reference, test loss is 3.1358, perplexity 23.007, and token accuracy 42.239\%. Arithmetic/attention/optimizer changes preserve approximately this level, while context 128 and batch 1 have noticeably worse PPL in the reported schedule. Small PPL differences are inconclusive because the experiments lack multiple-seed confidence intervals and an untouched selection split. There is also no recorded unfine-tuned model evaluation, so the archive cannot quantify the improvement over the pretrained checkpoint itself.
+
+The accompanying \texttt{all\_results.csv} includes all 520 summary-backed runs, with configuration JSON, status, source path, epoch time, step count, throughput, peak memory, validation/test loss, PPL, and accuracy where applicable. Microbenchmark entries include mean/min/max latency and modeled rates. Missing measurements remain blank. This retains precision and quality detail beyond the paper's compact comparison tables.
+
+\section{Discussion}
+
+The matched AMP, Flash, and fused-optimizer runs provide the clearest comparison of implementation changes. Batch-size tuning adds further gains, but also affects memory use and final quality. At batch 8/context 512, AMP gives the largest reduction, Flash adds a further improvement, and optimizer fusion removes launches. TF32 is another effective arithmetic choice when FP32 storage is required but strict IEEE matmul is not.
+
+When memory limits the workload, activation checkpointing or a smaller batch can reduce memory use. Checkpointing adds recomputation cost. Context length should follow the task's information requirements: shortening it saves memory but can worsen both equal-token throughput and quality. The capacity sweep establishes which tested points fit, not a maximum feasible batch.
+
+Input-pipeline changes are useful only when copies or loader waits account for a meaningful share of runtime. For these token inputs, extra workers hurt and a separate stream adds no meaningful benefit beyond nonblocking transfer. Isolated large-copy gains do not establish a training speedup; larger payloads require their own matched overlap experiment.
+
+Large GEMMs benefit from lower precision; vector fusion reduces launches and temporary traffic. Graph replay helps small operations more than large ones. Reduction, FFT, and ray-tracing behavior differs, so these mechanism tests complement rather than replace complete fine-tuning measurements.
+
+\subsection{Limitations}
+
+Training uses one seeded run per cell; sequential epochs are not independent repeats. Microbenchmark windows also share one process. Run order is not randomized and host/device conditions differ. Batch/context sweeps change optimization; capacity is tested only through batch 64. Findings cover one model, dataset, learning rate, token budget, and short training horizon. Missing A100 artifacts and incomplete H100 runs limit hardware comparisons. Time-to-target quality, energy, training CUDA Graphs, compilation, multi-GPU scaling, and maximum capacity remain unmeasured.
+
+\section{Conclusion}
+
+On H200, batch-8 FP16/Flash/fused training is 3.13 times faster than its FP32 reference, with similar final perplexity and lower allocated memory. Batch-32 Flash/fused reaches 7.64 seconds per epoch, but also changes update count. Checkpointing reduces memory use at the cost of recomputation. Extra loader workers slow this pretokenized workload, and a separate copy stream adds little benefit for its small inputs. These findings apply to the tested training schedule; broader claims would require repeated runs and additional workloads.
+
+\section*{AI tool declaration}
+We used GPT-6 to assist with debugging code and writing this report, including drafting and revising text, organising sections, and improving grammar and formatting. All observations, analyses, and conclusions are the authors' own. The authors take full responsibility for the contents of this report.
+
+\section*{Reproducibility}
+Results retain the original report's archived measurements; no GPU training was rerun for this revision. Local evidence paths below are relative to the original experiment workspace root.
+\begin{enumerate}
+\item \path{baseline/run.py}: immutable reference, preprocessing, training/evaluation loop, timers, profiling, and benchmark engine; \path{dd_1/run.py}, \path{dd_2/run.py}, \path{dd_3/run.py}: configuration matrices and specialized operations.
+\item \path{<suite>/<gpu>_results/manifest.json}, \texttt{job.json}, \texttt{task\_state.json}, and \texttt{process\_times.csv}: actual requested settings, status, and process provenance. Launcher histories are \path{<suite>/run_<gpu>.log}.
+\item \path{<suite>/<gpu>_results/clean/<id>/repeat_00/summary.json}, \texttt{epochs.csv}/\texttt{benchmark.csv}, \texttt{process.log}, \texttt{preprocessing.json}, and \texttt{gpu\_samples.csv}: measured outcomes.
+\item \path{<suite>/<gpu>_results/nsys/<id>/repeat_00/capture.sqlite}: native interval evidence; \texttt{native\_reports/} and PyTorch \texttt{tensorboard/} exports are diagnostic companions.
+\end{enumerate}
+The original archive contains \texttt{analyze\_experiments.py}, \texttt{profile\_analysis.py}, and \texttt{build\_report.py} for the ledger, profiler calculations, and original report generation. The revised organisation is maintained in this source. \texttt{audit.json} records the original coverage and consistency checks. The four figure PDFs accompany the source; the bibliography is included directly and requires no separate \texttt{.bib} file.
+
+% Papers explain mechanisms; the measured outcomes remain the supplied experiments.
+\begin{thebibliography}{14}
+\small
+\setlength{\itemsep}{4pt}
+\bibitem{radford2019gpt2}
+A. Radford, J. Wu, R. Child, D. Luan, D. Amodei, and I. Sutskever.
+\emph{Language Models are Unsupervised Multitask Learners}. OpenAI technical report, 2019.
+\href{https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf}{Original technical report}.
+
+\bibitem{merity2017wikitext}
+S. Merity, C. Xiong, J. Bradbury, and R. Socher.
+\emph{Pointer Sentinel Mixture Models}. ICLR, 2017. Introduces the WikiText corpus.
+\url{https://arxiv.org/abs/1609.07843}.
+
+\bibitem{micikevicius2018mixed}
+P. Micikevicius et al. \emph{Mixed Precision Training}. ICLR, 2018.
+\url{https://arxiv.org/abs/1710.03740}.
+
+\bibitem{chen2016memory}
+T. Chen, B. Xu, C. Zhang, and C. Guestrin.
+\emph{Training Deep Nets with Sublinear Memory Cost}. arXiv preprint, 2016.
+\url{https://arxiv.org/abs/1604.06174}.
+
+\bibitem{loshchilov2019adamw}
+I. Loshchilov and F. Hutter. \emph{Decoupled Weight Decay Regularization}. ICLR, 2019.
+\url{https://arxiv.org/abs/1711.05101}.
+
+\bibitem{dao2022flash}
+T. Dao, D. Y. Fu, S. Ermon, A. Rudra, and C. R\'e.
+\emph{FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness}.
+NeurIPS 35, 2022. \url{https://arxiv.org/abs/2205.14135}.
+
+\bibitem{dao2023flash2}
+T. Dao. \emph{FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning}.
+arXiv preprint, 2023. \url{https://arxiv.org/abs/2307.08691}.
+
+\bibitem{pytorchsdpa}
+PyTorch contributors. \emph{Scaled dot product attention}. PyTorch 2.14 documentation.
+\url{https://docs.pytorch.org/docs/2.14/generated/torch.nn.functional.scaled_dot_product_attention.html}.
+
+\bibitem{pytorchamp}
+PyTorch contributors. \emph{Automatic Mixed Precision package: torch.amp}. PyTorch 2.14 documentation.
+\url{https://docs.pytorch.org/docs/2.14/amp.html}.
+
+\bibitem{pytorchcheckpoint}
+PyTorch contributors. \emph{torch.utils.checkpoint}. PyTorch 2.14 documentation.
+\url{https://docs.pytorch.org/docs/2.14/checkpoint.html}.
+
+\bibitem{pytorchadamw}
+PyTorch contributors. \emph{AdamW: foreach and fused implementations}. PyTorch 2.14 documentation.
+\url{https://docs.pytorch.org/docs/2.14/generated/torch.optim.AdamW.html}.
+
+\bibitem{pytorchcuda}
+PyTorch contributors. \emph{CUDA semantics: streams, asynchronous transfers, memory management and CUDA Graphs}. PyTorch 2.14 documentation.
+\url{https://docs.pytorch.org/docs/2.14/notes/cuda.html}.
+
+\bibitem{pytorchprofiler}
+PyTorch contributors. \emph{torch.profiler}. PyTorch 2.14 documentation.
+\url{https://docs.pytorch.org/docs/2.14/profiler.html}.
+
+\bibitem{nsight}
+NVIDIA. \emph{Nsight Systems User Guide}.
+\url{https://docs.nvidia.com/nsight-systems/UserGuide/index.html}.
+\end{thebibliography}
+
+\end{document}

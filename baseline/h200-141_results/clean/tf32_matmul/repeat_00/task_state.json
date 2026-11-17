@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "546d82bdb69833dc06dc01063fab0fa2d1556e8a758c003f664fed83f5f5365e",
+  "outcome": "ok",
+  "row": {
+    "configuration": "tf32_matmul",
+    "attempt_started_utc": "2026-11-11T03:54:21.856833+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 62.432641001883894,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/baseline/h200-141_results/clean/tf32_matmul/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

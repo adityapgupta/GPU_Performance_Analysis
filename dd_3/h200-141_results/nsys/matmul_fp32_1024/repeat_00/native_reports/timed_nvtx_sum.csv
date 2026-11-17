@@ -1,0 +1,5 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Style,Range
+65.9,872317,1,872317.0,872317.0,872317,872317,0.0,PushPop,:benchmark_measurement
+23.0,304739,12,25394.9,16825.0,15560,113479,27785.0,PushPop,:benchmark_operation
+11.1,146440,12,12203.3,10505.0,10140,29020,5342.8,PushPop,:matmul/gemm
+

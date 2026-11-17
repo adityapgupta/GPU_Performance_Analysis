@@ -1,0 +1,3 @@
+opt_eager_fused: epoch 1, 12.514 s
+opt_eager_fused: epoch 2, 12.496 s
+opt_eager_fused: epoch 3, 12.761 s

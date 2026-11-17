@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "919dbf4b3d598bb28b1d6349a4a9d40fcecdb4c33359af29a2716021acd91869",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_amp_loss_item",
+    "attempt_started_utc": "2026-11-11T11:36:08.953052+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 62.10639638500288,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_amp_loss_item/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

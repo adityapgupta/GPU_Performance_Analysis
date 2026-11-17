@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "d0e99266cf32d9465be103a7b29b8de697c0f536ec1885169413788c8e8cd181",
+  "outcome": "ok",
+  "row": {
+    "configuration": "amp_fp16",
+    "attempt_started_utc": "2026-11-11T04:11:34.208407+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 65.21213363390416,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/amp_fp16/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "8445df9826fb8d766555ba2772b52864b7e72fd7709f1f68d9e2713f8bedb9cb",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_flash_loss_item",
+    "attempt_started_utc": "2026-11-11T11:57:12.521000+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 49.48577873688191,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_flash_loss_item/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

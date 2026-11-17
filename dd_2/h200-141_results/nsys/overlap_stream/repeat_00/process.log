@@ -1,0 +1,7 @@
+overlap_stream: epoch 1, 1.370 s
+Collecting data...
+Generating '/tmp/nsys-report-4914.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] capture.nsys-rep[1/1] [0%                          ] capture.nsys-rep[1/1] [7%                          ] capture.nsys-rep[1/1] [8%                          ] capture.nsys-rep[1/1] [11%                         ] capture.nsys-rep[1/1] [=15%                        ] capture.nsys-rep[1/1] [==19%                       ] capture.nsys-rep[1/1] [==21%                       ] capture.nsys-rep[1/1] [===24%                      ] capture.nsys-rep[1/1] [====28%                     ] capture.nsys-rep[1/1] [======33%                   ] capture.nsys-rep[1/1] [=======38%                  ] capture.nsys-rep[1/1] [=========43%                ] capture.nsys-rep[1/1] [==========48%               ] capture.nsys-rep[1/1] [===========53%              ] capture.nsys-rep[1/1] [============54%             ] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep
+Generated:
+	/home/s/spal/gpt/dd_2/h200-141_results/nsys/overlap_stream/repeat_00/capture.nsys-rep

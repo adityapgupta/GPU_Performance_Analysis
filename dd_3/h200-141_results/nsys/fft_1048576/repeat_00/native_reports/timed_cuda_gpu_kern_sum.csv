@@ -1,0 +1,4 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+81.1,203553,24,8481.4,8496.0,8160,8704,212.5,"void regular_fft_factor<(unsigned int)1024, EPT<(unsigned int)16>, (unsigned int)8, (unsigned int)0, (padding_t)14, (twiddle_t)0, (loadstore_modifier_t)2, (layout_t)1, unsigned int, float>(kernel_arguments_t<T9>)"
+18.9,47425,12,3952.1,3952.0,3936,3969,16.8,"void at::native::vectorized_elementwise_kernel<(int)2, at::native::AUnaryFunctor<c10::complex<float>, c10::complex<float>, c10::complex<float>, at::native::binary_internal::MulFunctor<c10::complex<float>>>, std::array<char *, (unsigned long)2>, (bool)0>(int, T2, T3)"
+

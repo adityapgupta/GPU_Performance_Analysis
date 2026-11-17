@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "4f79c37865be509475f34e90b48e18b7e391e79d508ce630a95d68dc55268fc6",
+  "outcome": "ok",
+  "row": {
+    "configuration": "workers_4",
+    "attempt_started_utc": "2026-11-11T03:59:16.585333+00:00",
+    "kind": "torch",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 130.4416725730116,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/baseline/a100-80_results/torch/workers_4/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

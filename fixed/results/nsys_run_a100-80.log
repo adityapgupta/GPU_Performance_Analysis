@@ -1,0 +1,270 @@
+xlogin1
+Sun Nov 15 12:39:37 PM +08 2026
+srun: job 1144073 queued and waiting for resources
+srun: job 1144073 has been allocated resources
+Looking in indexes: https://download.pytorch.org/whl/cu126
+Requirement already satisfied: torch==2.14.1 in ./venv/lib/python3.12/site-packages (2.14.1+cu126)
+Requirement already satisfied: filelock in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (4.2.4)
+Requirement already satisfied: typing-extensions>=4.10.0 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (4.16.0)
+Requirement already satisfied: setuptools>=77.0.3 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (78.1.0)
+Requirement already satisfied: sympy>=1.13.3 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (1.14.0)
+Requirement already satisfied: networkx>=2.5.1 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (3.7)
+Requirement already satisfied: jinja2 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (3.1.6)
+Requirement already satisfied: fsspec>=0.8.5 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (2025.3.0)
+Requirement already satisfied: cuda-toolkit==12.6.3 in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (12.6.3)
+Requirement already satisfied: cuda-bindings<13,>=12.9.4 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (12.9.7)
+Requirement already satisfied: nvidia-cudnn-cu12==9.10.2.21 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (9.10.2.21)
+Requirement already satisfied: nvidia-cusparselt-cu12==0.7.1 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (0.7.1)
+Requirement already satisfied: nvidia-nccl-cu12==2.29.3 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (2.29.3)
+Requirement already satisfied: nvidia-nvshmem-cu12==3.4.5 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (3.4.5)
+Requirement already satisfied: nvidia-nvjitlink-cu12<13,>=12.6.85 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (12.9.86)
+Requirement already satisfied: triton~=3.8.0 in ./venv/lib/python3.12/site-packages (from torch==2.14.1) (3.8.0)
+Requirement already satisfied: nvidia-cublas-cu12==12.6.4.1.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (12.6.4.1)
+Requirement already satisfied: nvidia-cuda-runtime-cu12==12.6.77.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (12.6.77)
+Requirement already satisfied: nvidia-cufft-cu12==11.3.0.4.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (11.3.0.4)
+Requirement already satisfied: nvidia-cufile-cu12==1.11.1.6.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (1.11.1.6)
+Requirement already satisfied: nvidia-cuda-cupti-cu12==12.6.80.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (12.6.80)
+Requirement already satisfied: nvidia-curand-cu12==10.3.7.77.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (10.3.7.77)
+Requirement already satisfied: nvidia-cusolver-cu12==11.7.1.2.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (11.7.1.2)
+Requirement already satisfied: nvidia-cusparse-cu12==12.5.4.2.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (12.5.4.2)
+Requirement already satisfied: nvidia-cuda-nvrtc-cu12==12.6.85.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (12.6.85)
+Requirement already satisfied: nvidia-nvtx-cu12==12.6.77.* in ./venv/lib/python3.12/site-packages (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvrtc,nvtx]==12.6.3; platform_system == "Linux"->torch==2.14.1) (12.6.77)
+Requirement already satisfied: cuda-pathfinder~=1.1 in ./venv/lib/python3.12/site-packages (from cuda-bindings<13,>=12.9.4->torch==2.14.1) (1.6.0)
+Requirement already satisfied: mpmath<1.4,>=1.1.0 in ./venv/lib/python3.12/site-packages (from sympy>=1.13.3->torch==2.14.1) (1.3.0)
+Requirement already satisfied: MarkupSafe>=2.0 in ./venv/lib/python3.12/site-packages (from jinja2->torch==2.14.1) (3.0.3)
+Requirement already satisfied: matplotlib in ./venv/lib/python3.12/site-packages (3.11.2)
+Requirement already satisfied: numpy in ./venv/lib/python3.12/site-packages (2.5.4)
+Requirement already satisfied: nvtx in ./venv/lib/python3.12/site-packages (0.2.16)
+Requirement already satisfied: transformers==4.57.6 in ./venv/lib/python3.12/site-packages (4.57.6)
+Requirement already satisfied: datasets==3.6.0 in ./venv/lib/python3.12/site-packages (3.6.0)
+Requirement already satisfied: nvidia-ml-py<14,>=12 in ./venv/lib/python3.12/site-packages (13.615.71)
+Requirement already satisfied: filelock in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (4.2.4)
+Requirement already satisfied: huggingface-hub<1.0,>=0.34.0 in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (0.36.2)
+Requirement already satisfied: packaging>=20.0 in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (26.3)
+Requirement already satisfied: pyyaml>=5.1 in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (6.0.3)
+Requirement already satisfied: regex!=2019.12.17 in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (2026.11.9)
+Requirement already satisfied: requests in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (2.34.2)
+Requirement already satisfied: tokenizers<=0.23.0,>=0.22.0 in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (0.22.2)
+Requirement already satisfied: safetensors>=0.4.3 in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (0.8.0)
+Requirement already satisfied: tqdm>=4.27 in ./venv/lib/python3.12/site-packages (from transformers==4.57.6) (4.70.1)
+Requirement already satisfied: pyarrow>=15.0.0 in ./venv/lib/python3.12/site-packages (from datasets==3.6.0) (26.0.1)
+Requirement already satisfied: dill<0.3.9,>=0.3.0 in ./venv/lib/python3.12/site-packages (from datasets==3.6.0) (0.3.8)
+Requirement already satisfied: pandas in ./venv/lib/python3.12/site-packages (from datasets==3.6.0) (3.1.1)
+Requirement already satisfied: xxhash in ./venv/lib/python3.12/site-packages (from datasets==3.6.0) (4.1.0)
+Requirement already satisfied: multiprocess<0.70.17 in ./venv/lib/python3.12/site-packages (from datasets==3.6.0) (0.70.16)
+Requirement already satisfied: fsspec<=2025.3.0,>=2023.1.0 in ./venv/lib/python3.12/site-packages (from fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (2025.3.0)
+Requirement already satisfied: contourpy>=1.0.1 in ./venv/lib/python3.12/site-packages (from matplotlib) (1.4.0)
+Requirement already satisfied: cycler>=0.10 in ./venv/lib/python3.12/site-packages (from matplotlib) (0.12.1)
+Requirement already satisfied: fonttools>=4.28.2 in ./venv/lib/python3.12/site-packages (from matplotlib) (4.68.0)
+Requirement already satisfied: kiwisolver>=1.3.1 in ./venv/lib/python3.12/site-packages (from matplotlib) (1.5.1)
+Requirement already satisfied: pillow>=9 in ./venv/lib/python3.12/site-packages (from matplotlib) (13.0.0)
+Requirement already satisfied: pyparsing>=3 in ./venv/lib/python3.12/site-packages (from matplotlib) (3.3.3)
+Requirement already satisfied: python-dateutil>=2.7 in ./venv/lib/python3.12/site-packages (from matplotlib) (4.0.0)
+Requirement already satisfied: aiohttp!=4.0.0a0,!=4.0.0a1 in ./venv/lib/python3.12/site-packages (from fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (3.14.5)
+Requirement already satisfied: hf-xet<2.0.0,>=1.1.3 in ./venv/lib/python3.12/site-packages (from huggingface-hub<1.0,>=0.34.0->transformers==4.57.6) (1.8.0)
+Requirement already satisfied: typing-extensions>=3.7.4.3 in ./venv/lib/python3.12/site-packages (from huggingface-hub<1.0,>=0.34.0->transformers==4.57.6) (4.16.0)
+Requirement already satisfied: tzdata in ./venv/lib/python3.12/site-packages (from python-dateutil>=2.7->matplotlib) (2026.6)
+Requirement already satisfied: charset_normalizer<4,>=2 in ./venv/lib/python3.12/site-packages (from requests->transformers==4.57.6) (3.5.2)
+Requirement already satisfied: idna<4,>=2.5 in ./venv/lib/python3.12/site-packages (from requests->transformers==4.57.6) (3.20)
+Requirement already satisfied: urllib3<3,>=1.26 in ./venv/lib/python3.12/site-packages (from requests->transformers==4.57.6) (2.8.0)
+Requirement already satisfied: certifi>=2023.5.7 in ./venv/lib/python3.12/site-packages (from requests->transformers==4.57.6) (2026.10.23)
+Requirement already satisfied: aiohappyeyeballs>=2.5.0 in ./venv/lib/python3.12/site-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (2.7.1)
+Requirement already satisfied: aiosignal>=1.4.0 in ./venv/lib/python3.12/site-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (1.4.0)
+Requirement already satisfied: attrs>=17.3.0 in ./venv/lib/python3.12/site-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (26.1.0)
+Requirement already satisfied: frozenlist>=1.1.1 in ./venv/lib/python3.12/site-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (1.8.0)
+Requirement already satisfied: multidict<8.0,>=4.5 in ./venv/lib/python3.12/site-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (7.2.1)
+Requirement already satisfied: propcache>=0.2.0 in ./venv/lib/python3.12/site-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (0.5.4)
+Requirement already satisfied: yarl<2.0,>=1.25.1 in ./venv/lib/python3.12/site-packages (from aiohttp!=4.0.0a0,!=4.0.0a1->fsspec[http]<=2025.3.0,>=2023.1.0->datasets==3.6.0) (1.25.1)
+Sun Nov 15 12:39:48 PM +08 2026
+CPU | Batch 50/1327 | Elapsed: 0.2 min
+CPU | Batch 100/1327 | Elapsed: 0.3 min
+CPU | Batch 150/1327 | Elapsed: 0.5 min
+CPU | Batch 200/1327 | Elapsed: 0.7 min
+CPU | Batch 250/1327 | Elapsed: 0.8 min
+CPU | Batch 300/1327 | Elapsed: 1.0 min
+CPU | Batch 350/1327 | Elapsed: 1.1 min
+CPU | Batch 400/1327 | Elapsed: 1.3 min
+CPU | Batch 450/1327 | Elapsed: 1.5 min
+CPU | Batch 500/1327 | Elapsed: 1.6 min
+CPU | Batch 550/1327 | Elapsed: 1.8 min
+CPU | Batch 600/1327 | Elapsed: 1.9 min
+CPU | Batch 650/1327 | Elapsed: 2.1 min
+CPU | Batch 700/1327 | Elapsed: 2.3 min
+CPU | Batch 750/1327 | Elapsed: 2.4 min
+CPU | Batch 800/1327 | Elapsed: 2.6 min
+CPU | Batch 850/1327 | Elapsed: 2.7 min
+CPU | Batch 900/1327 | Elapsed: 2.9 min
+CPU | Batch 950/1327 | Elapsed: 3.1 min
+CPU | Batch 1000/1327 | Elapsed: 3.2 min
+CPU | Batch 1050/1327 | Elapsed: 3.4 min
+CPU | Batch 1100/1327 | Elapsed: 3.5 min
+CPU | Batch 1150/1327 | Elapsed: 3.7 min
+CPU | Batch 1200/1327 | Elapsed: 3.9 min
+CPU | Batch 1250/1327 | Elapsed: 4.0 min
+CPU | Batch 1300/1327 | Elapsed: 4.2 min
+
+epoch= 0 	 time= 255.60026627697516 	 lr= 1.0 	 exp(loss)= 710.4393119792632
+test: exp(loss) =  355.0767208451028
+CUDA | Batch 50/1327 | Elapsed: 0.0 min
+CUDA | Batch 100/1327 | Elapsed: 0.0 min
+CUDA | Batch 150/1327 | Elapsed: 0.0 min
+CUDA | Batch 200/1327 | Elapsed: 0.0 min
+CUDA | Batch 250/1327 | Elapsed: 0.0 min
+CUDA | Batch 300/1327 | Elapsed: 0.1 min
+CUDA | Batch 350/1327 | Elapsed: 0.1 min
+CUDA | Batch 400/1327 | Elapsed: 0.1 min
+CUDA | Batch 450/1327 | Elapsed: 0.1 min
+CUDA | Batch 500/1327 | Elapsed: 0.1 min
+CUDA | Batch 550/1327 | Elapsed: 0.1 min
+CUDA | Batch 600/1327 | Elapsed: 0.1 min
+CUDA | Batch 650/1327 | Elapsed: 0.1 min
+CUDA | Batch 700/1327 | Elapsed: 0.1 min
+CUDA | Batch 750/1327 | Elapsed: 0.1 min
+CUDA | Batch 800/1327 | Elapsed: 0.1 min
+CUDA | Batch 850/1327 | Elapsed: 0.1 min
+CUDA | Batch 900/1327 | Elapsed: 0.1 min
+CUDA | Batch 950/1327 | Elapsed: 0.1 min
+CUDA | Batch 1000/1327 | Elapsed: 0.1 min
+CUDA | Batch 1050/1327 | Elapsed: 0.2 min
+CUDA | Batch 1100/1327 | Elapsed: 0.2 min
+CUDA | Batch 1150/1327 | Elapsed: 0.2 min
+CUDA | Batch 1200/1327 | Elapsed: 0.2 min
+CUDA | Batch 1250/1327 | Elapsed: 0.2 min
+CUDA | Batch 1300/1327 | Elapsed: 0.2 min
+
+epoch= 0 	 time= 11.280477304011583 	 lr= 1.0 	 exp(loss)= 711.1489951028574
+test: exp(loss) =  417.0286581715412
+Collecting data...
+Generating '/tmp/nsys-report-4a02.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/8] [0%                          ] rnn_nsys.nsys-rep[1/8] [0%                          ] rnn_nsys.nsys-rep[1/8] [0%                          ] rnn_nsys.nsys-rep[1/8] [6%                          ] rnn_nsys.nsys-rep[1/8] [5%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [7%                          ] rnn_nsys.nsys-rep[1/8] [6%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [7%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [7%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [7%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [8%                          ] rnn_nsys.nsys-rep[1/8] [9%                          ] rnn_nsys.nsys-rep[1/8] [10%                         ] rnn_nsys.nsys-rep[1/8] [11%                         ] rnn_nsys.nsys-rep[1/8] [12%                         ] rnn_nsys.nsys-rep[1/8] [13%                         ] rnn_nsys.nsys-rep[1/8] [14%                         ] rnn_nsys.nsys-rep[1/8] [=15%                        ] rnn_nsys.nsys-rep[1/8] [=16%                        ] rnn_nsys.nsys-rep[1/8] [=17%                        ] rnn_nsys.nsys-rep[1/8] [==18%                       ] rnn_nsys.nsys-rep[1/8] [==19%                       ] rnn_nsys.nsys-rep[1/8] [==20%                       ] rnn_nsys.nsys-rep[1/8] [==21%                       ] rnn_nsys.nsys-rep[1/8] [===22%                      ] rnn_nsys.nsys-rep[1/8] [===23%                      ] rnn_nsys.nsys-rep[1/8] [===24%                      ] rnn_nsys.nsys-rep[1/8] [====25%                     ] rnn_nsys.nsys-rep[1/8] [====26%                     ] rnn_nsys.nsys-rep[1/8] [====27%                     ] rnn_nsys.nsys-rep[1/8] [====28%                     ] rnn_nsys.nsys-rep[1/8] [=====29%                    ] rnn_nsys.nsys-rep[1/8] [=====30%                    ] rnn_nsys.nsys-rep[1/8] [=====31%                    ] rnn_nsys.nsys-rep[1/8] [=====32%                    ] rnn_nsys.nsys-rep[1/8] [======33%                   ] rnn_nsys.nsys-rep[1/8] [======34%                   ] rnn_nsys.nsys-rep[1/8] [======35%                   ] rnn_nsys.nsys-rep[1/8] [=======36%                  ] rnn_nsys.nsys-rep[1/8] [=======37%                  ] rnn_nsys.nsys-rep[1/8] [=======38%                  ] rnn_nsys.nsys-rep[1/8] [=======39%                  ] rnn_nsys.nsys-rep[1/8] [========40%                 ] rnn_nsys.nsys-rep[1/8] [========41%                 ] rnn_nsys.nsys-rep[1/8] [========42%                 ] rnn_nsys.nsys-rep[1/8] [=========43%                ] rnn_nsys.nsys-rep[1/8] [=========44%                ] rnn_nsys.nsys-rep[1/8] [=========45%                ] rnn_nsys.nsys-rep[1/8] [=========46%                ] rnn_nsys.nsys-rep[1/8] [==========47%               ] rnn_nsys.nsys-rep[1/8] [==========48%               ] rnn_nsys.nsys-rep[1/8] [==========49%               ] rnn_nsys.nsys-rep[1/8] [===========50%              ] rnn_nsys.nsys-rep[1/8] [===========51%              ] rnn_nsys.nsys-rep[1/8] [===========52%              ] rnn_nsys.nsys-rep[1/8] [===========53%              ] rnn_nsys.nsys-rep[1/8] [============54%             ] rnn_nsys.nsys-rep[1/8] [============55%             ] rnn_nsys.nsys-rep[1/8] [============56%             ] rnn_nsys.nsys-rep[1/8] [============57%             ] rnn_nsys.nsys-rep[1/8] [=============58%            ] rnn_nsys.nsys-rep[1/8] [=============59%            ] rnn_nsys.nsys-rep[1/8] [=============60%            ] rnn_nsys.nsys-rep[1/8] [==============61%           ] rnn_nsys.nsys-rep[1/8] [==============62%           ] rnn_nsys.nsys-rep[1/8] [==============63%           ] rnn_nsys.nsys-rep[1/8] [==============64%           ] rnn_nsys.nsys-rep[1/8] [===============65%          ] rnn_nsys.nsys-rep[1/8] [===============66%          ] rnn_nsys.nsys-rep[1/8] [===============67%          ] rnn_nsys.nsys-rep[1/8] [================68%         ] rnn_nsys.nsys-rep[1/8] [================69%         ] rnn_nsys.nsys-rep[1/8] [================70%         ] rnn_nsys.nsys-rep[1/8] [================71%         ] rnn_nsys.nsys-rep[1/8] [=================72%        ] rnn_nsys.nsys-rep[1/8] [=================73%        ] rnn_nsys.nsys-rep[1/8] [=================74%        ] rnn_nsys.nsys-rep[1/8] [==================75%       ] rnn_nsys.nsys-rep[1/8] [==================76%       ] rnn_nsys.nsys-rep[1/8] [==================77%       ] rnn_nsys.nsys-rep[1/8] [==================78%       ] rnn_nsys.nsys-rep[1/8] [===================79%      ] rnn_nsys.nsys-rep[1/8] [===================80%      ] rnn_nsys.nsys-rep[1/8] [===================81%      ] rnn_nsys.nsys-rep[1/8] [===================82%      ] rnn_nsys.nsys-rep[1/8] [====================83%     ] rnn_nsys.nsys-rep[1/8] [====================84%     ] rnn_nsys.nsys-rep[1/8] [====================85%     ] rnn_nsys.nsys-rep[1/8] [=====================86%    ] rnn_nsys.nsys-rep[1/8] [=====================87%    ] rnn_nsys.nsys-rep[1/8] [=====================88%    ] rnn_nsys.nsys-rep[1/8] [=====================89%    ] rnn_nsys.nsys-rep[1/8] [======================90%   ] rnn_nsys.nsys-rep[1/8] [======================91%   ] rnn_nsys.nsys-rep[1/8] [======================92%   ] rnn_nsys.nsys-rep[1/8] [=======================93%  ] rnn_nsys.nsys-rep[1/8] [=======================94%  ] rnn_nsys.nsys-rep[1/8] [=======================95%  ] rnn_nsys.nsys-rep[1/8] [=======================96%  ] rnn_nsys.nsys-rep[1/8] [========================97% ] rnn_nsys.nsys-rep[1/8] [========================98% ] rnn_nsys.nsys-rep[1/8] [========================100%] rnn_nsys.nsys-rep[1/8] [========================100%] rnn_nsys.nsys-rep
+[2/8] [0%                          ] rnn_nsys.sqlite[2/8] [1%                          ] rnn_nsys.sqlite[2/8] [2%                          ] rnn_nsys.sqlite[2/8] [3%                          ] rnn_nsys.sqlite[2/8] [4%                          ] rnn_nsys.sqlite[2/8] [5%                          ] rnn_nsys.sqlite[2/8] [6%                          ] rnn_nsys.sqlite[2/8] [7%                          ] rnn_nsys.sqlite[2/8] [8%                          ] rnn_nsys.sqlite[2/8] [9%                          ] rnn_nsys.sqlite[2/8] [10%                         ] rnn_nsys.sqlite[2/8] [11%                         ] rnn_nsys.sqlite[2/8] [12%                         ] rnn_nsys.sqlite[2/8] [13%                         ] rnn_nsys.sqlite[2/8] [14%                         ] rnn_nsys.sqlite[2/8] [=15%                        ] rnn_nsys.sqlite[2/8] [=16%                        ] rnn_nsys.sqlite[2/8] [=17%                        ] rnn_nsys.sqlite[2/8] [==18%                       ] rnn_nsys.sqlite[2/8] [==19%                       ] rnn_nsys.sqlite[2/8] [==20%                       ] rnn_nsys.sqlite[2/8] [==21%                       ] rnn_nsys.sqlite[2/8] [===22%                      ] rnn_nsys.sqlite[2/8] [===23%                      ] rnn_nsys.sqlite[2/8] [===24%                      ] rnn_nsys.sqlite[2/8] [====25%                     ] rnn_nsys.sqlite[2/8] [====26%                     ] rnn_nsys.sqlite[2/8] [====27%                     ] rnn_nsys.sqlite[2/8] [====28%                     ] rnn_nsys.sqlite[2/8] [=====29%                    ] rnn_nsys.sqlite[2/8] [=====30%                    ] rnn_nsys.sqlite[2/8] [=====31%                    ] rnn_nsys.sqlite[2/8] [=====32%                    ] rnn_nsys.sqlite[2/8] [======33%                   ] rnn_nsys.sqlite[2/8] [======34%                   ] rnn_nsys.sqlite[2/8] [======35%                   ] rnn_nsys.sqlite[2/8] [=======36%                  ] rnn_nsys.sqlite[2/8] [=======37%                  ] rnn_nsys.sqlite[2/8] [=======38%                  ] rnn_nsys.sqlite[2/8] [=======39%                  ] rnn_nsys.sqlite[2/8] [========40%                 ] rnn_nsys.sqlite[2/8] [========41%                 ] rnn_nsys.sqlite[2/8] [========42%                 ] rnn_nsys.sqlite[2/8] [=========43%                ] rnn_nsys.sqlite[2/8] [=========44%                ] rnn_nsys.sqlite[2/8] [=========45%                ] rnn_nsys.sqlite[2/8] [=========46%                ] rnn_nsys.sqlite[2/8] [==========47%               ] rnn_nsys.sqlite[2/8] [==========48%               ] rnn_nsys.sqlite[2/8] [==========49%               ] rnn_nsys.sqlite[2/8] [===========50%              ] rnn_nsys.sqlite[2/8] [===========51%              ] rnn_nsys.sqlite[2/8] [===========52%              ] rnn_nsys.sqlite[2/8] [===========53%              ] rnn_nsys.sqlite[2/8] [============54%             ] rnn_nsys.sqlite[2/8] [============55%             ] rnn_nsys.sqlite[2/8] [============56%             ] rnn_nsys.sqlite[2/8] [============57%             ] rnn_nsys.sqlite[2/8] [=============58%            ] rnn_nsys.sqlite[2/8] [=============59%            ] rnn_nsys.sqlite[2/8] [=============60%            ] rnn_nsys.sqlite[2/8] [==============61%           ] rnn_nsys.sqlite[2/8] [==============62%           ] rnn_nsys.sqlite[2/8] [==============63%           ] rnn_nsys.sqlite[2/8] [==============64%           ] rnn_nsys.sqlite[2/8] [===============65%          ] rnn_nsys.sqlite[2/8] [===============66%          ] rnn_nsys.sqlite[2/8] [===============67%          ] rnn_nsys.sqlite[2/8] [================68%         ] rnn_nsys.sqlite[2/8] [================69%         ] rnn_nsys.sqlite[2/8] [================70%         ] rnn_nsys.sqlite[2/8] [================71%         ] rnn_nsys.sqlite[2/8] [=================72%        ] rnn_nsys.sqlite[2/8] [=================73%        ] rnn_nsys.sqlite[2/8] [=================74%        ] rnn_nsys.sqlite[2/8] [==================75%       ] rnn_nsys.sqlite[2/8] [==================76%       ] rnn_nsys.sqlite[2/8] [==================77%       ] rnn_nsys.sqlite[2/8] [==================78%       ] rnn_nsys.sqlite[2/8] [===================79%      ] rnn_nsys.sqlite[2/8] [===================80%      ] rnn_nsys.sqlite[2/8] [===================81%      ] rnn_nsys.sqlite[2/8] [===================82%      ] rnn_nsys.sqlite[2/8] [====================83%     ] rnn_nsys.sqlite[2/8] [====================84%     ] rnn_nsys.sqlite[2/8] [====================85%     ] rnn_nsys.sqlite[2/8] [=====================86%    ] rnn_nsys.sqlite[2/8] [=====================87%    ] rnn_nsys.sqlite[2/8] [=====================88%    ] rnn_nsys.sqlite[2/8] [=====================89%    ] rnn_nsys.sqlite[2/8] [======================90%   ] rnn_nsys.sqlite[2/8] [======================91%   ] rnn_nsys.sqlite[2/8] [======================92%   ] rnn_nsys.sqlite[2/8] [=======================93%  ] rnn_nsys.sqlite[2/8] [=======================94%  ] rnn_nsys.sqlite[2/8] [=======================95%  ] rnn_nsys.sqlite[2/8] [=======================96%  ] rnn_nsys.sqlite[2/8] [========================97% ] rnn_nsys.sqlite[2/8] [========================98% ] rnn_nsys.sqlite[2/8] [========================99% ] rnn_nsys.sqlite[2/8] [========================100%] rnn_nsys.sqlite[2/8] [========================100%] rnn_nsys.sqlite
+[3/8] Executing 'nvtx_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances    Avg (ns)      Med (ns)     Min (ns)    Max (ns)    StdDev (ns)    Style        Range     
+ --------  ---------------  ---------  ------------  -------------  ---------  -----------  ------------  -------  ---------------
+     99.8  252,341,053,382      2,654  95,079,522.8  171,245,120.0  3,800,915  916,191,543  91,637,664.4  PushPop  :model_training
+      0.2      506,531,295      2,654     190,855.8      135,292.0     36,447   10,492,973     247,980.2  PushPop  :data_loading  
+
+[4/8] Executing 'osrt_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls     Avg (ns)         Med (ns)      Min (ns)     Max (ns)        StdDev (ns)             Name         
+ --------  ---------------  ---------  ---------------  ---------------  --------  ---------------  ---------------  ----------------------
+     48.1  276,840,070,309      2,657    104,192,725.0      3,852,207.0   327,922  264,620,836,435  5,133,633,651.9  pthread_cond_wait     
+     48.0  276,009,907,490         70  3,942,998,678.4  4,000,126,770.5   321,040    4,000,289,076    478,069,679.9  pthread_cond_timedwait
+      2.5   14,501,701,828        154     94,166,895.0    100,210,034.5     4,431      371,096,160     33,925,555.1  poll                  
+      0.4    2,552,756,309      4,387        581,891.1          8,994.0     1,004       21,818,072        797,326.2  read                  
+      0.4    2,026,264,060      2,367        856,047.3        824,860.0     1,438        3,687,283        585,826.5  open64                
+      0.2    1,427,036,556     10,714        133,193.6         11,944.5     1,001        2,172,530        266,629.5  stat64                
+      0.2    1,274,938,124      2,228        572,234.3        627,428.0     1,064        2,083,326        257,749.4  close                 
+      0.0      165,078,390     20,937          7,884.5          5,425.0     1,012        1,830,483         34,705.0  lstat64               
+      0.0      136,201,171        797        170,892.3         17,985.0     1,026       13,121,471        612,555.2  ioctl                 
+      0.0       28,693,959      2,997          9,574.2          7,314.0     2,015          106,351          7,826.2  munmap                
+      0.0       28,268,952      3,132          9,025.8          6,455.5     1,861        1,174,911         22,563.8  mmap64                
+      0.0       25,489,366      2,910          8,759.2          7,990.5     1,000           54,125          4,352.9  pthread_cond_signal   
+      0.0       17,406,568      3,926          4,433.7          2,027.0     1,000          635,437         21,019.5  fstat64               
+      0.0        6,825,584         34        200,752.5        171,794.5   130,688          423,338         74,278.0  pthread_create        
+      0.0        3,989,857         49         81,425.7         81,986.0    62,149          103,426          5,157.9  sleep                 
+      0.0        2,991,978        124         24,128.9         38,582.0     1,578          108,618         22,398.4  fgets                 
+      0.0        1,139,411         11        103,582.8         56,408.0    36,244          332,547         91,151.2  sem_timedwait         
+      0.0          859,534        123          6,988.1          2,790.0     1,003           39,537          6,575.5  write                 
+      0.0          708,056          6        118,009.3         14,999.0     1,460          643,709        257,837.4  fopen64               
+      0.0          441,818          1        441,818.0        441,818.0   441,818          441,818              0.0  pthread_rwlock_wrlock 
+      0.0          385,354         23         16,754.5         13,055.0     3,779           62,167         14,324.4  mmap                  
+      0.0          306,717         39          7,864.5          3,099.0     1,147           46,979          9,844.2  fopen                 
+      0.0          157,237         13         12,095.2          8,338.0     1,576           50,133         12,661.8  open                  
+      0.0           91,725         34          2,697.8          1,425.0     1,015            8,879          2,467.8  fclose                
+      0.0           66,173          4         16,543.3         15,006.5     5,766           30,394         10,212.2  fread                 
+      0.0           58,085          5         11,617.0          9,876.0     4,833           22,443          7,295.6  pipe2                 
+      0.0           29,535          1         29,535.0         29,535.0    29,535           29,535              0.0  waitpid               
+      0.0           28,612          2         14,306.0         14,306.0     9,149           19,463          7,293.1  socket                
+      0.0           19,694          1         19,694.0         19,694.0    19,694           19,694              0.0  connect               
+      0.0           15,144         10          1,514.4          1,343.5     1,087            2,289            402.6  fflush                
+      0.0            8,028          2          4,014.0          4,014.0     2,363            5,665          2,334.9  close_range           
+      0.0            6,328          3          2,109.3          1,882.0     1,345            3,101            899.8  sigaction             
+      0.0            5,792          2          2,896.0          2,896.0     2,767            3,025            182.4  fwrite                
+      0.0            5,508          3          1,836.0          1,717.0     1,340            2,451            565.0  fcntl                 
+      0.0            4,898          2          2,449.0          2,449.0     1,062            3,836          1,961.5  pthread_cond_broadcast
+      0.0            3,295          2          1,647.5          1,647.5     1,135            2,160            724.8  fcntl64               
+      0.0            3,215          1          3,215.0          3,215.0     3,215            3,215              0.0  bind                  
+      0.0            3,058          2          1,529.0          1,529.0     1,011            2,047            732.6  dup2                  
+      0.0            1,219          1          1,219.0          1,219.0     1,219            1,219              0.0  getc                  
+      0.0            1,014          1          1,014.0          1,014.0     1,014            1,014              0.0  pthread_rwlock_rdlock 
+      0.0            1,011          1          1,011.0          1,011.0     1,011            1,011              0.0  listen                
+
+[5/8] Executing 'cuda_api_sum' stats report
+
+ Time (%)  Total Time (ns)  Num Calls   Avg (ns)     Med (ns)    Min (ns)    Max (ns)   StdDev (ns)            Name           
+ --------  ---------------  ---------  -----------  -----------  ---------  ----------  -----------  -------------------------
+     56.0    2,850,300,127      4,348    655,542.8     13,433.0      3,111   2,871,692    921,016.6  cudaStreamSynchronize    
+     27.5    1,398,050,204     35,088     39,844.1     21,285.0      4,781  61,197,060    778,877.0  cudaLaunchKernel         
+      4.2      212,812,268      4,352     48,899.9     39,835.0      4,260  31,601,758    523,301.1  cudaMemcpyAsync          
+      4.0      204,671,440     54,016      3,789.1      3,062.0        653      75,482      3,376.8  cudaStreamWaitEvent      
+      3.6      181,918,814     43,283      4,203.0      2,970.0        685     335,001      4,432.1  cudaEventRecord          
+      1.7       87,473,017      2,771     31,567.3     34,941.0      8,928     292,373     17,615.4  cuLaunchKernel           
+      0.8       39,305,395      4,100      9,586.7      1,651.0        400      78,078     12,491.8  cudaMemsetAsync          
+      0.6       30,835,620          4  7,708,905.0  8,455,452.5  2,969,594  10,955,121  3,445,975.3  cuLibraryLoadData        
+      0.4       20,892,506      4,019      5,198.4      2,053.0        550   1,377,975     23,586.7  cudaEventCreateWithFlags 
+      0.4       20,796,964      2,771      7,505.2      3,668.0        998   8,909,868    169,239.0  cuKernelGetFunction      
+      0.2       12,250,504      2,914      4,204.0      2,850.5        600     257,725      5,811.4  cudaStreamIsCapturing    
+      0.2        9,237,727      3,981      2,320.5      1,632.0      1,000      28,625      1,947.6  cudaEventDestroy         
+      0.2        7,714,504          4  1,928,626.0      9,441.5      3,764   7,691,857  3,842,156.1  cudaFree                 
+      0.1        5,246,212         18    291,456.2    197,656.5      5,560   1,079,347    289,673.8  cudaMalloc               
+      0.1        4,211,406          4  1,052,851.5  1,073,908.5    728,832   1,334,757    257,495.2  cudaGetDeviceProperties  
+      0.1        3,134,635          4    783,658.8    779,823.0    233,613   1,341,376    612,971.8  cuLibraryUnload          
+      0.0        1,362,049      1,648        826.5        333.0        134     495,264     12,511.0  cuGetProcAddress_v2      
+      0.0        1,078,790          3    359,596.7     57,138.0     46,480     975,172    533,130.5  cudaHostAlloc            
+      0.0          817,349         32     25,542.2      5,998.0      2,203     403,664     74,583.4  cudaStreamCreateWithFlags
+      0.0           46,316          6      7,719.3      1,525.5        962      23,293     10,139.8  cuLibraryGetKernel       
+      0.0           31,962          2     15,981.0     15,981.0      8,105      23,857     11,138.3  cudaDeviceSynchronize    
+      0.0           23,384          5      4,676.8      4,233.0      1,987       8,785      2,649.7  cuInit                   
+      0.0            7,006          5      1,401.2        395.0        274       5,579      2,336.7  cuModuleGetLoadingMode   
+      0.0            3,971          2      1,985.5      1,985.5        769       3,202      1,720.4  cudaGetDriverEntryPoint  
+
+[6/8] Executing 'cuda_gpu_kern_sum' stats report
+
+ Time (%)  Total Time (ns)  Instances   Avg (ns)     Med (ns)    Min (ns)   Max (ns)   StdDev (ns)                                                  Name                                                
+ --------  ---------------  ---------  -----------  -----------  ---------  ---------  -----------  ----------------------------------------------------------------------------------------------------
+     23.1    1,948,578,711      1,327  1,468,409.0  1,468,298.0  1,459,690  1,484,458      3,138.8  ampere_sgemm_32x32_sliced1x4_nn                                                                     
+     20.3    1,710,184,715      1,444  1,184,338.4  1,183,847.0  1,180,487  1,196,808      2,748.2  ampere_sgemm_128x64_tn                                                                              
+     19.7    1,661,317,825      1,327  1,251,935.1  1,251,944.0  1,248,232  1,263,175      1,219.7  ampere_sgemm_32x128_nt                                                                              
+     12.0    1,012,964,659      1,444    701,499.1    701,380.0    690,597    715,525      3,705.3  void at::native::<unnamed>::cunn_SoftMaxForward<(int)4, float, float, float, at::native::<unnamed>:…
+     11.8      992,676,322      1,327    748,060.5    747,877.0    732,549    759,493      3,325.1  void at::native::<unnamed>::cunn_SoftMaxBackward<(int)4, float, float, float, at::native::<unnamed>…
+      3.8      319,616,322      2,654    120,428.2    121,472.5     74,689    164,193     38,778.0  void at::native::<unnamed>::multi_tensor_apply_kernel<at::native::<unnamed>::TensorListMetadata<(in…
+      3.0      249,087,992      6,636     37,535.9      2,272.0      1,664    156,961     57,967.4  void at::native::vectorized_elementwise_kernel<(int)4, at::native::FillFunctor<float>, std::array<c…
+      2.6      216,903,814      1,327    163,454.3    163,425.0    161,217    166,625        841.2  void at::native::reduce_kernel<(int)128, (int)4, at::native::ReduceOp<float, at::native::func_wrapp…
+      0.7       58,876,179      1,327     44,367.9     44,352.0     43,681     45,344        242.5  void RNN_blockPersist_bp_RNN_FMA<float, float, float, (int)160>(block_bp_args_rnn<T1, T2>)          
+      0.6       52,042,367      1,327     39,218.1     39,200.0     38,016     40,672        378.4  void at::native::<unnamed>::embedding_backward_feature_kernel<float, float, long>(const T3 *, const…
+      0.6       48,868,764      1,444     33,842.6     33,825.0     33,248     34,465        196.7  void RNN_blockPersist_fp_RNN<float, float, float, (int)160>(cudnnRNNMode_t, const T1 *, T2 *, const…
+      0.5       40,165,814      1,444     27,815.7     27,776.5     25,568     30,337      1,027.9  void at::native::<unnamed>::nll_loss_forward_reduce_cuda_kernel_2d<float, float, long>(T1 *, T1 *, …
+      0.4       30,078,846      2,654     11,333.4     10,816.0      9,568     17,440      1,900.8  ampere_sgemm_32x32_sliced1x4_nt                                                                     
+      0.2       18,981,152      1,327     14,303.8     14,400.0     12,672     16,480        935.8  void at::native::<unnamed>::nll_loss_backward_reduce_cuda_kernel_2d<float, long>(T1 *, const T1 *, …
+      0.2       15,046,560      1,444     10,420.1     10,432.0      9,921     10,880        125.1  void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_32x6_tn_align1>(T1::Params)               
+      0.2       13,598,441      1,327     10,247.5     10,720.0      6,432     11,616      1,195.6  void cutlass::Kernel2<cutlass_80_tensorop_s1688gemm_64x64_16x6_nt_align1>(T1::Params)               
+      0.2       12,933,618      1,327      9,746.5      9,728.0      9,472     10,176        108.3  ampere_sgemm_64x32_sliced1x4_nn                                                                     
+      0.1       12,606,347      1,444      8,730.2      8,704.0      8,160      9,632        208.5  void at::native::_scatter_gather_elementwise_kernel<(int)128, (int)8, void at::native::_cuda_scatte…
+      0.1       10,005,528      2,654      3,770.0      3,776.0      3,520      4,640        121.5  void cublasLt::splitKreduce_kernel<(int)32, (int)16, int, float, float, float, (bool)0, float, floa…
+      0.1        7,408,812      1,327      5,583.1      5,568.0      4,896      6,272        207.8  void GENERIC_elementWise_bp2<float, float, float, (int)1, (cudnnRNNBiasMode_t)2>(int, int, T1 *, T1…
+      0.1        4,520,615      1,327      3,406.6      3,392.0      3,072      3,872        105.8  void RNN_elementWise_bp1<float, float, float>(int, int, int, int, T1 *, T1 *, T1 *, T2 *, int, cudn…
+
+[7/8] Executing 'cuda_gpu_mem_time_sum' stats report
+
+ Time (%)  Total Time (ns)  Count  Avg (ns)  Med (ns)  Min (ns)   Max (ns)   StdDev (ns)            Operation           
+ --------  ---------------  -----  --------  --------  --------  ----------  -----------  ------------------------------
+     93.5       57,831,161  2,904  19,914.3   1,344.0     1,088  30,962,074    626,520.0  [CUDA memcpy Host-to-Device]  
+      4.2        2,618,927  1,444   1,813.7   1,824.0     1,632       2,784         86.7  [CUDA memcpy Device-to-Host]  
+      2.3        1,405,222  1,329   1,057.4   1,056.0     1,024       3,392         80.4  [CUDA memset]                 
+      0.0            8,672      4   2,168.0   2,160.0     1,632       2,720        601.2  [CUDA memcpy Device-to-Device]
+
+[8/8] Executing 'cuda_gpu_mem_size_sum' stats report
+
+ Total (MB)  Count  Avg (MB)  Med (MB)  Min (MB)  Max (MB)  StdDev (MB)            Operation           
+ ----------  -----  --------  --------  --------  --------  -----------  ------------------------------
+    257.359  2,904     0.089     0.006     0.001    60.000        2.225  [CUDA memcpy Host-to-Device]  
+      0.625  1,329     0.000     0.000     0.000     0.021        0.001  [CUDA memset]                 
+      0.181      4     0.045     0.045     0.001     0.090        0.052  [CUDA memcpy Device-to-Device]
+      0.006  1,444     0.000     0.000     0.000     0.000        0.000  [CUDA memcpy Device-to-Host]  
+
+Generated:
+	/home/s/spal/results_a100/rnn_nsys.nsys-rep
+	/home/s/spal/results_a100/rnn_nsys.sqlite

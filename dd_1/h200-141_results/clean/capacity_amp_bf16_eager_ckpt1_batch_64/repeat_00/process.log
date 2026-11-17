@@ -1,0 +1,3 @@
+capacity_amp_bf16_eager_ckpt1_batch_64: epoch 1, 13.139 s
+capacity_amp_bf16_eager_ckpt1_batch_64: epoch 2, 13.112 s
+capacity_amp_bf16_eager_ckpt1_batch_64: epoch 3, 13.113 s

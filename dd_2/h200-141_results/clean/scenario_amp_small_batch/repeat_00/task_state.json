@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "e701899cc7ad9bcc78259b7eafa8e15207593a411dc65953b5ed5455070b1f83",
+  "outcome": "ok",
+  "row": {
+    "configuration": "scenario_amp_small_batch",
+    "attempt_started_utc": "2026-11-11T11:39:15.155817+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 197.25622296705842,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_amp_small_batch/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

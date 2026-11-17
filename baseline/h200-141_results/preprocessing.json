@@ -1,0 +1,55 @@
+{
+  "timings": {
+    "dataset_load_seconds": 3.693116324953735,
+    "dataset_load_cpu_seconds": 0.2602120509999999,
+    "tokenizer_load_seconds": 0.8681925390847027,
+    "tokenizer_load_cpu_seconds": 0.12793478499999988,
+    "source": "new_token_snapshot",
+    "prefetch_model_seconds": 1.4464647881686687,
+    "prefetch_pinned_tokenizer_seconds": 0.5986199090257287,
+    "total_seconds": 12.469104538206011,
+    "total_cpu_seconds": 18.959318398,
+    "cpu_profiler_enabled": true,
+    "tags_enabled": true
+  },
+  "snapshot": {
+    "format": 1,
+    "dataset": "Salesforce/wikitext",
+    "dataset_config": "wikitext-2-raw-v1",
+    "requested_dataset_revision": "main",
+    "requested_model_revision": "main",
+    "split_info": {
+      "train": {
+        "tokenize_seconds": 2.425360929220915,
+        "tokenize_cpu_seconds": 2.4222582640000008,
+        "flatten_and_tensorize_seconds": 0.27802599081769586,
+        "flatten_and_tensorize_cpu_seconds": 0.2660865999999995,
+        "tokens": 2415651,
+        "dataset_fingerprint": "5d4fb603254a7a5b",
+        "token_sha256": "9113c26218afe4d07abb9abb9a48d8cfc91d035001a3854d9a7b14e508ad36b3"
+      },
+      "validation": {
+        "tokenize_seconds": 0.27763092098757625,
+        "tokenize_cpu_seconds": 0.2776151650000003,
+        "flatten_and_tensorize_seconds": 0.03762242291122675,
+        "flatten_and_tensorize_cpu_seconds": 0.03762497099999962,
+        "tokens": 249750,
+        "dataset_fingerprint": "51d84d52d095f90d",
+        "token_sha256": "5d5fe084deb9f31880a9efdf6c2f451317317b5318d21424351f4a0b150a70a7"
+      },
+      "test": {
+        "tokenize_seconds": 0.28930619405582547,
+        "tokenize_cpu_seconds": 0.2892820130000011,
+        "flatten_and_tensorize_seconds": 0.03260852815583348,
+        "flatten_and_tensorize_cpu_seconds": 0.03261035800000123,
+        "tokens": 286178,
+        "dataset_fingerprint": "a46124b21ac53738",
+        "token_sha256": "aeca86a99b20855847f0f1e088c1ad09c649699bed2c58d215ea90e5e6dc3e0c"
+      }
+    },
+    "created_utc": "2026-11-11T03:33:08.905054+00:00",
+    "tokenization": "nonempty WikiText lines, no truncation, EOS after each line",
+    "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+  },
+  "cache_file": "h200-141_results/cache/wikitext2_5a96e4da8bd86b47.pt"
+}

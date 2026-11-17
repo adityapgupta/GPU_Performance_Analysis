@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "295f829dfbeb728b96ec25e2bc9844d3458c419072870427569e0a99e67961cc",
+  "outcome": "ok",
+  "row": {
+    "configuration": "checkpoint_fp32",
+    "attempt_started_utc": "2026-11-11T06:00:36.160577+00:00",
+    "kind": "torch",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 94.67781194206327,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/torch/checkpoint_fp32/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}

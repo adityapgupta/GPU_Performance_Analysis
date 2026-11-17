@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "67c11ee9117634a8f3a0ea1b9a7c60e94c5535ac060735f7c3585fd79ec3d066",
+  "outcome": "ok",
+  "row": {
+    "configuration": "fused_adamw",
+    "attempt_started_utc": "2026-11-11T04:15:59.304319+00:00",
+    "kind": "clean",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 107.92639902001247,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/clean/fused_adamw/repeat_00",
+    "artifact_status": "not_requested",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "full_training"
+  }
+}

@@ -1,0 +1,2 @@
+epoch,measurement_scope,steps,training_seconds,wall_ms_per_step,host_perf_counter_start,host_perf_counter_end,input_tokens,predicted_tokens,input_tokens_per_second,training_loss,peak_allocated_bytes,peak_reserved_bytes,useful_flops_per_second_estimate,flops_per_second_with_recompute_estimate,grad_scaler_scale
+1,profiling,12,1.3926289891824126,116.05241576520105,2257469.161772172,2257470.554401161,49152,49056,35294.3966999109,3.7645304997762046,11103063040,11813257216,28158409550280.84,28158409550280.84,1.0

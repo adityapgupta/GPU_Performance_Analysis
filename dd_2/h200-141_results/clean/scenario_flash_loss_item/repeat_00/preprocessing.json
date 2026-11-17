@@ -1,0 +1,53 @@
+{
+  "timings": {
+    "dataset_load_seconds": 3.538409004919231,
+    "dataset_load_cpu_seconds": 0.15241613899999962,
+    "tokenizer_load_seconds": 0.09923523291945457,
+    "tokenizer_load_cpu_seconds": 0.09673900499999988,
+    "source": "new_token_snapshot",
+    "total_seconds": 6.825993923936039,
+    "total_cpu_seconds": 3.4033157220000003,
+    "cpu_profiler_enabled": false,
+    "tags_enabled": false
+  },
+  "snapshot": {
+    "format": 1,
+    "dataset": "Salesforce/wikitext",
+    "dataset_config": "wikitext-2-raw-v1",
+    "requested_dataset_revision": "main",
+    "requested_model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e",
+    "split_info": {
+      "train": {
+        "tokenize_seconds": 2.360709676053375,
+        "tokenize_cpu_seconds": 2.361890014,
+        "flatten_and_tensorize_seconds": 0.16244943719357252,
+        "flatten_and_tensorize_cpu_seconds": 0.1625640309999996,
+        "tokens": 2415651,
+        "dataset_fingerprint": "5d4fb603254a7a5b",
+        "token_sha256": "9113c26218afe4d07abb9abb9a48d8cfc91d035001a3854d9a7b14e508ad36b3"
+      },
+      "validation": {
+        "tokenize_seconds": 0.26913534896448255,
+        "tokenize_cpu_seconds": 0.2693245819999994,
+        "flatten_and_tensorize_seconds": 0.025729400105774403,
+        "flatten_and_tensorize_cpu_seconds": 0.025773205000000132,
+        "tokens": 249750,
+        "dataset_fingerprint": "51d84d52d095f90d",
+        "token_sha256": "5d5fe084deb9f31880a9efdf6c2f451317317b5318d21424351f4a0b150a70a7"
+      },
+      "test": {
+        "tokenize_seconds": 0.28284622868523,
+        "tokenize_cpu_seconds": 0.28301291000000006,
+        "flatten_and_tensorize_seconds": 0.019345977809280157,
+        "flatten_and_tensorize_cpu_seconds": 0.019348139999999958,
+        "tokens": 286178,
+        "dataset_fingerprint": "a46124b21ac53738",
+        "token_sha256": "aeca86a99b20855847f0f1e088c1ad09c649699bed2c58d215ea90e5e6dc3e0c"
+      }
+    },
+    "created_utc": "2026-11-11T11:57:22.121209+00:00",
+    "tokenization": "nonempty WikiText lines, no truncation, EOS after each line",
+    "model_revision": "607a30d783dfa663caf39e06633721c8d4cfcd7e"
+  },
+  "cache_file": "/home/s/spal/gpt/dd_2/h200-141_results/clean/scenario_flash_loss_item/repeat_00/token_cache/wikitext2_ef007d66740c15e6.pt"
+}

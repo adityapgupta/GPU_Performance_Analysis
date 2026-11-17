@@ -1,0 +1,6 @@
+Collecting data...
+Generating '/tmp/nsys-report-db3f.qdstrm'
+Press Ctrl-C to stop symbol files downloading
+[1/1] [0%                          ] capture.nsys-rep[1/1] [0%                          ] capture.nsys-rep[1/1] [5%                          ] capture.nsys-rep[1/1] [11%                         ] capture.nsys-rep[1/1] [=====31%                    ] capture.nsys-rep[1/1] [===========53%              ] capture.nsys-rep[1/1] [============55%             ] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep[1/1] [========================100%] capture.nsys-rep
+Generated:
+	/home/s/spal/gpt/dd_4/h200-141_results/nsys/matmul_fp32_1024/repeat_00/capture.nsys-rep

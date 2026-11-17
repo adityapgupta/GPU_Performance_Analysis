@@ -1,0 +1,19 @@
+{
+  "state": "COMPLETED",
+  "signature": "68c0a3fa5a6bdc2f9afe95763ac4ce03dc9a1fba5adefda74d21bcccbce2c68e",
+  "outcome": "ok",
+  "row": {
+    "configuration": "baseline",
+    "attempt_started_utc": "2026-11-11T05:54:02.358047+00:00",
+    "kind": "nsys",
+    "repeat": 0,
+    "status": "ok",
+    "process_wall_seconds": 115.44667053688318,
+    "exit_code": 0,
+    "directory": "/home/s/spal/gpt/dd_1/h200-141_results/nsys/baseline/repeat_00",
+    "artifact_status": "sqlite_and_native_reports_exported",
+    "primary_reference": "baseline",
+    "preprocessing_mode": "fresh_per_worker",
+    "measurement_scope": "profiling"
+  }
+}
